@@ -8,7 +8,6 @@ export class InventoryPage {
   readonly prices: Locator;
   readonly images: Locator;
   readonly sortSelect: Locator;
-
   readonly activeSort: Locator;
 
   constructor(private readonly page: Page) {

@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { customer, expectedTotals } from '../data/checkout';
 import { allProducts, formatPrice, products, type Product } from '../data/products';
-import { readPdfText } from '../fixtures/pdf';
 import { expect, test } from '../fixtures/test';
+import { readPdfText } from '../utils/pdf';
 
 const order = [products.backpack, products.bikeLight];
 
@@ -22,7 +22,7 @@ test.describe('Checkout', () => {
     async ({ page, header, checkoutPage, cartPage }) => {
       await checkoutPage.submitInformation(customer);
       await expect(header.title).toHaveText('Checkout: Overview');
-      await checkoutPage.finishButton.click();
+      await checkoutPage.finish();
 
       await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
       await expect(page).toHaveURL(/\/checkout-complete\.html$/);
@@ -51,7 +51,7 @@ test.describe('Checkout', () => {
 
   test('receipt PDF matches the order', async ({ page, checkoutPage }) => {
     await checkoutPage.submitInformation(customer);
-    await checkoutPage.finishButton.click();
+    await checkoutPage.finish();
 
     const downloadPromise = page.waitForEvent('download');
     await checkoutPage.receiptButton.click();
@@ -104,7 +104,7 @@ test.describe('Checkout', () => {
   });
 
   const unusualCustomers = [
-    { title: 'Arabic name', firstName: 'أمير', lastName: 'الخوري', postalCode: '11118' },
+    { title: 'Arabic name', firstName: 'ليلى', lastName: 'حداد', postalCode: '11118' },
     {
       title: 'apostrophe and hyphen',
       firstName: 'Anne-Marie',

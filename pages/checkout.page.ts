@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { Customer } from '../data/checkout';
+import { Header } from './header.component';
 
 /** The three checkout steps: your information, overview and complete. */
 export class CheckoutPage {
@@ -20,11 +21,16 @@ export class CheckoutPage {
   readonly total: Locator;
   readonly finishButton: Locator;
 
+  readonly completeImage: Locator;
   readonly completeHeader: Locator;
   readonly backHomeButton: Locator;
   readonly receiptButton: Locator;
 
+  private readonly header: Header;
+
   constructor(page: Page) {
+    this.header = new Header(page);
+
     this.firstName = page.getByTestId('firstName');
     this.lastName = page.getByTestId('lastName');
     this.postalCode = page.getByTestId('postalCode');
@@ -43,15 +49,23 @@ export class CheckoutPage {
     this.total = page.getByTestId('total-label');
     this.finishButton = page.getByTestId('finish');
 
+    this.completeImage = page.getByTestId('pony-express');
     this.completeHeader = page.getByTestId('complete-header');
     this.backHomeButton = page.getByTestId('back-to-products');
     this.receiptButton = page.getByTestId('generate-pdf-order');
   }
 
   async submitInformation(customer: Customer): Promise<void> {
+    await this.header.waitUntilReady();
     await this.firstName.fill(customer.firstName);
     await this.lastName.fill(customer.lastName);
     await this.postalCode.fill(customer.postalCode);
     await this.continueButton.click();
+  }
+
+  /** Finishes the order and waits for the image, because loading it moves the buttons below it. */
+  async finish(): Promise<void> {
+    await this.finishButton.click();
+    await this.completeImage.waitFor();
   }
 }

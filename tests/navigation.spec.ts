@@ -58,7 +58,7 @@ test.describe('Footer', () => {
   ];
 
   for (const { id, href } of links) {
-    test(`${id} opens the right page in a new tab`, async ({ page, inventoryPage }) => {
+    test(`${id} links to the right page in a new tab`, async ({ page, inventoryPage }) => {
       await expect(inventoryPage.items).toHaveCount(6);
 
       await expect(page.getByTestId(id)).toHaveAttribute('href', href);

@@ -34,7 +34,17 @@ export class Header {
     await this.cartLink.click();
   }
 
+  /**
+   * Waits until the page has finished opening. The closed side menu takes away the keyboard focus right
+   * after a page opens and hides itself half a second later. Before that, typed text can get lost and the
+   * menu can open without becoming visible (BUG-34).
+   */
+  async waitUntilReady(): Promise<void> {
+    await this.menu.waitFor({ state: 'hidden' });
+  }
+
   async openMenu(): Promise<void> {
+    await this.waitUntilReady();
     await this.openMenuButton.click();
   }
 

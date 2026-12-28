@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import { allProducts } from '../data/products';
 import { PASSWORD, users } from '../data/users';
 import { CartPage } from '../pages/cart.page';
 import { CheckoutPage } from '../pages/checkout.page';
@@ -35,7 +36,15 @@ export const test = base.extend<Options & Fixtures>({
   inventoryPage: async ({ page, loginPage, user }, use) => {
     await loginPage.login(user, PASSWORD);
     const inventoryPage = new InventoryPage(page);
-    await expect(inventoryPage.items).toHaveCount(6);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+    // On a phone the images push the buttons down while they load.
+    await expect
+      .poll(() =>
+        inventoryPage.images.evaluateAll((images: HTMLImageElement[]) =>
+          images.every((image) => image.complete),
+        ),
+      )
+      .toBe(true);
     await use(inventoryPage);
   },
   productPage: async ({ page }, use) => use(new ProductPage(page)),

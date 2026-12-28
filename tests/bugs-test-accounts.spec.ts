@@ -68,6 +68,7 @@ test.describe('Bugs of problem_user', () => {
     await inventoryPage.addToCart(backpack.name);
     await header.openCart();
     await cartPage.checkoutButton.click();
+    await header.waitUntilReady();
     await checkoutPage.lastName.fill(customer.lastName);
 
     test.fail();
@@ -98,7 +99,7 @@ test.describe('Bugs of problem_user', () => {
   }) => {
     await inventoryPage.addToCart(backpack.name);
     await openAddress('/checkout-step-two.html');
-    await checkoutPage.finishButton.click();
+    await checkoutPage.finish();
     await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
 
     test.fail();
@@ -162,7 +163,7 @@ test.describe('Bugs of error_user', () => {
     await expect(productPage.description).toHaveText(description);
   });
 
-  test('BUG-27: last name is required and can be typed', async ({
+  test('BUG-27: last name can be typed at checkout', async ({
     inventoryPage,
     header,
     cartPage,
@@ -171,6 +172,7 @@ test.describe('Bugs of error_user', () => {
     await inventoryPage.addToCart(backpack.name);
     await header.openCart();
     await cartPage.checkoutButton.click();
+    await header.waitUntilReady();
     await checkoutPage.lastName.fill(customer.lastName);
 
     test.fail();

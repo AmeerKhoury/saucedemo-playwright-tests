@@ -43,7 +43,7 @@ test.describe('Bugs in the shop', () => {
     await cartPage.checkoutButton.click();
     await checkoutPage.submitInformation(customer);
     await expect(checkoutPage.total).toHaveText('Total: $0.00');
-    await checkoutPage.finishButton.click();
+    await checkoutPage.finish();
     await expect(header.title).toHaveText('Checkout: Complete!');
 
     test.fail();
@@ -203,5 +203,20 @@ test.describe('Bugs in the shop', () => {
 
     test.fail();
     await expect(page.locator('iframe[name="contentFrame"]')).toBeVisible();
+  });
+
+  test('BUG-34: side menu opens at any moment', async ({ page, inventoryPage, openAddress }) => {
+    // Stop the page's clock, to click exactly when the closed menu hides itself.
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 1_000);
+    await openAddress('/inventory.html');
+    await expect(inventoryPage.items).toHaveCount(6);
+    await page.clock.runFor(499);
+    await page.getByRole('button', { name: 'Open Menu' }).click();
+    await page.clock.runFor(1_000);
+    await expect(page.locator('.bm-menu-wrap')).toHaveAttribute('aria-hidden', 'false');
+
+    test.fail();
+    await expect(page.getByTestId('logout-sidebar-link')).toBeVisible();
   });
 });

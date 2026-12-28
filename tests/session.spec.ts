@@ -1,3 +1,4 @@
+import { products } from '../data/products';
 import { PASSWORD, users } from '../data/users';
 import { expect, test } from '../fixtures/test';
 
@@ -91,7 +92,7 @@ test.describe('Session', () => {
   });
 
   test('new tab shares the login and the cart', async ({ context, inventoryPage }) => {
-    await inventoryPage.addToCart('Sauce Labs Backpack');
+    await inventoryPage.addToCart(products.backpack.name);
 
     const secondTab = await context.newPage();
     await secondTab.goto('/inventory.html', { waitUntil: 'commit' });
