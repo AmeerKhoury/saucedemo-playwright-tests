@@ -18,18 +18,16 @@ test.describe('Product list', () => {
     },
   );
 
-  test('every product has its own image, and it loads', async ({ inventoryPage }) => {
-    await expect(inventoryPage.images).toHaveCount(allProducts.length);
+  test('every product shows its own image, and it loads', async ({ inventoryPage }) => {
+    for (const { name, image } of allProducts) {
+      const picture = inventoryPage.item(name).getByRole('img');
+      await expect(picture).toHaveAttribute('src', new RegExp(`/${image}[^/]*\\.jpg$`));
 
-    const sources = new Set<string>();
-    for (const image of await inventoryPage.images.all()) {
-      await image.scrollIntoViewIfNeeded();
+      await picture.scrollIntoViewIfNeeded();
       await expect
-        .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
         .toBeGreaterThan(0);
-      sources.add((await image.getAttribute('src')) ?? '');
     }
-    expect(sources.size).toBe(allProducts.length);
   });
 });
 
@@ -101,7 +99,7 @@ test.describe('Sorting', () => {
 });
 
 test.describe('Product page', () => {
-  for (const { name, price } of allProducts) {
+  for (const { name, price, image } of allProducts) {
     test(`shows ${name}`, async ({ inventoryPage, productPage }) => {
       const description = await inventoryPage
         .item(name)
@@ -112,7 +110,7 @@ test.describe('Product page', () => {
       await expect(productPage.name).toHaveText(name);
       await expect(productPage.price).toHaveText(formatPrice(price));
       await expect(productPage.description).toHaveText(description);
-      await expect(productPage.image).toHaveAttribute('alt', name);
+      await expect(productPage.image).toHaveAttribute('src', new RegExp(`/${image}[^/]*\\.jpg$`));
     });
   }
 

@@ -3,20 +3,38 @@
 [![Playwright tests](https://github.com/AmeerKhoury/saucedemo-playwright-tests/actions/workflows/tests.yml/badge.svg)](https://github.com/AmeerKhoury/saucedemo-playwright-tests/actions/workflows/tests.yml)
 
 Automated UI tests for the demo shop [saucedemo.com](https://www.saucedemo.com), written with
-[Playwright](https://playwright.dev) and TypeScript. They run in Chromium, Firefox and WebKit on every push.
+[Playwright](https://playwright.dev) and TypeScript. On every push they run against the real site in Chromium,
+Firefox and WebKit, and the most important ones also with a phone-sized screen.
 
-## What is tested, and why
+The project also documents **13 bugs in the shop itself**, besides the 20 planted in its test accounts.
+See the [bug reports](BUGS.md).
 
-| Area         | Tests                                                                        | Why it matters                                |
-| ------------ | ---------------------------------------------------------------------------- | --------------------------------------------- |
-| Login        | Valid login, slow account, 6 rejected logins with their exact error messages | Nobody can buy anything without it            |
-| Session      | Protected pages without login, logout, browser "back" after logout           | Protects the customer's account               |
-| Product list | Names, prices, images, all 4 sort orders, product page                       | Customers decide based on this information    |
-| Cart         | Add, remove, badge count, cart kept across pages and logins, reset           | A lost or wrong cart is a lost sale           |
-| Checkout     | Full order, item total, tax and grand total, required fields, cancel         | Money is involved, so it is the riskiest area |
-| Known bugs   | 4 bugs in the `problem_user` account, each with a [bug report](BUGS.md)      | Shows when a known bug is fixed               |
+## What is tested
 
-The most important path of each area is tagged `@smoke` for a quick check.
+| Area            | Covered                                                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Login           | All 6 accounts, keyboard login, 15 rejected logins (wrong case, extra spaces, SQL injection, script tag, 5,000 characters, empty fields) |
+| Session         | 10 protected pages, logout, browser "back" after logout, expiry, made-up cookie, second tab                                              |
+| Products        | Prices, descriptions, images, all 4 sort orders, every product page, invalid product addresses                                           |
+| Cart            | Add, remove, all products at once, cart kept after reload and logout, reset                                                              |
+| Checkout        | Full order, totals and tax, required fields, unusual names, cancel, browser "back", content of the PDF receipt                           |
+| Navigation      | Side menu, footer links                                                                                                                  |
+| Dynamic catalog | Lazy loading, loading spinner, slider                                                                                                    |
+| Practice pages  | Frames, iframes and shadow DOM, up to 6 levels deep                                                                                      |
+| Known bugs      | 33 bugs, one test each                                                                                                                   |
+
+**What saucedemo.com does not have:** sign-up, search, filters, product quantities and a real payment step. The shop
+only offers fixed accounts, sorting, and a fixed payment method on the overview page, so those are what is tested.
+Links to other websites are checked by their address, not opened.
+
+## Can these tests fail?
+
+A test that can never fail is worthless, so this was checked on a local copy of the shop's
+[public source code](https://github.com/saucelabs/sample-app-web):
+
+- The copy was broken in 46 ways, one at a time, such as a wrong tax rate, a login that accepts any password, or a
+  missing product. Every one of them makes at least one test fail.
+- All 33 bugs were fixed in the copy. Every bug test reported that its bug was gone.
 
 ## Run it
 
@@ -30,7 +48,7 @@ npm test
 
 | Command                 | What it does                                |
 | ----------------------- | ------------------------------------------- |
-| `npm test`              | All tests in all three browsers             |
+| `npm test`              | All tests in all browsers                   |
 | `npm run test:chromium` | All tests in Chromium only                  |
 | `npm run test:smoke`    | Only the `@smoke` tests                     |
 | `npm run test:headed`   | Chromium, with the browser window visible   |
@@ -58,7 +76,10 @@ tests/      The tests, one file per area
 - **No fixed waits.** Playwright's assertions retry until the page is ready.
 - **Locators use the site's `data-test` attributes**, or roles and visible text where that reads better.
 - **Totals are calculated in the test** from the product prices, instead of copying the numbers from the page.
-- **Known bugs use `test.fail()`.** The test describes the correct behaviour, so it reports when the bug is gone.
+- **Known bugs use `test.fail()`.** The test describes the correct behaviour and is expected to fail. When the bug is
+  fixed, the run turns red and the test can become a normal one. In the list output these tests show ✘ but count as
+  passed.
+- **A flaky test fails the run.** CI retries once to record a trace, but passing on the retry is not good enough.
 
 ## CI
 

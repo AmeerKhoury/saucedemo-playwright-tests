@@ -75,6 +75,12 @@ test.describe('Cart', () => {
 
     await expect(cartPage.names).toHaveText([backpack.name, onesie.name]);
     await expect(header.cartBadge).toHaveText('2');
+
+    // Open the cart again, to see what was really saved and not only what the page shows.
+    await cartPage.continueShoppingButton.click();
+    await expect(inventoryPage.addButton(bikeLight.name)).toBeVisible();
+    await header.openCart();
+    await expect(cartPage.names).toHaveText([backpack.name, onesie.name]);
   });
 
   test('is empty after removing the last product', async ({ inventoryPage, header, cartPage }) => {
