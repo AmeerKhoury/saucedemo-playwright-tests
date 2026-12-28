@@ -7,7 +7,9 @@ export class InventoryPage {
   readonly names: Locator;
   readonly prices: Locator;
   readonly images: Locator;
-  private readonly sortSelect: Locator;
+  readonly sortSelect: Locator;
+
+  readonly activeSort: Locator;
 
   constructor(private readonly page: Page) {
     this.items = page.getByTestId('inventory-list').getByTestId('inventory-item');
@@ -15,10 +17,7 @@ export class InventoryPage {
     this.prices = this.items.getByTestId('inventory-item-price');
     this.images = this.items.getByRole('img');
     this.sortSelect = page.getByTestId('product-sort-container');
-  }
-
-  async goto(): Promise<void> {
-    await this.page.goto('/inventory.html');
+    this.activeSort = page.getByTestId('active-option');
   }
 
   item(name: string): Locator {

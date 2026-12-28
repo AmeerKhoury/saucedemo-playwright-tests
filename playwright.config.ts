@@ -6,8 +6,9 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: isCI,
-  // A test that only passes on a retry is reported as "flaky", so retries never hide a problem.
-  retries: isCI ? 2 : 0,
+  // A retry records a trace for debugging. It never hides a problem: a flaky test fails the run.
+  retries: isCI ? 1 : 0,
+  failOnFlakyTests: isCI,
   workers: isCI ? 2 : undefined,
   reporter: [['list'], ['html', { open: 'never' }], ...(isCI ? [['github'] as const] : [])],
   use: {
@@ -20,5 +21,6 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /@smoke/ },
   ],
 });

@@ -6,6 +6,7 @@ export class LoginPage {
   readonly loginButton: Locator;
   readonly error: Locator;
   readonly dismissErrorButton: Locator;
+  readonly errorIcons: Locator;
 
   constructor(private readonly page: Page) {
     this.username = page.getByTestId('username');
@@ -13,6 +14,7 @@ export class LoginPage {
     this.loginButton = page.getByTestId('login-button');
     this.error = page.getByTestId('error');
     this.dismissErrorButton = page.getByTestId('error-button');
+    this.errorIcons = page.locator('.error_icon');
   }
 
   async goto(): Promise<void> {

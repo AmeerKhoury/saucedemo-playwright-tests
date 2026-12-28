@@ -5,7 +5,13 @@ export class Header {
   readonly title: Locator;
   readonly cartLink: Locator;
   readonly cartBadge: Locator;
-  private readonly menuButton: Locator;
+  readonly menu: Locator;
+  readonly allItemsLink: Locator;
+  readonly aboutLink: Locator;
+  readonly dynamicCatalogLink: Locator;
+  readonly dynamicCatalogSubmenu: Locator;
+  private readonly openMenuButton: Locator;
+  private readonly closeMenuButton: Locator;
   private readonly logoutLink: Locator;
   private readonly resetLink: Locator;
 
@@ -13,7 +19,13 @@ export class Header {
     this.title = page.getByTestId('title');
     this.cartLink = page.getByTestId('shopping-cart-link');
     this.cartBadge = page.getByTestId('shopping-cart-badge');
-    this.menuButton = page.getByRole('button', { name: 'Open Menu' });
+    this.menu = page.locator('.bm-menu-wrap');
+    this.allItemsLink = page.getByTestId('inventory-sidebar-link');
+    this.aboutLink = page.getByTestId('about-sidebar-link');
+    this.dynamicCatalogLink = page.getByTestId('dynamic-catalog-sidebar-link');
+    this.dynamicCatalogSubmenu = page.getByTestId('dynamic-catalog-submenu');
+    this.openMenuButton = page.getByRole('button', { name: 'Open Menu' });
+    this.closeMenuButton = page.getByRole('button', { name: 'Close Menu' });
     this.logoutLink = page.getByTestId('logout-sidebar-link');
     this.resetLink = page.getByTestId('reset-sidebar-link');
   }
@@ -22,13 +34,30 @@ export class Header {
     await this.cartLink.click();
   }
 
+  async openMenu(): Promise<void> {
+    await this.openMenuButton.click();
+  }
+
+  async closeMenu(): Promise<void> {
+    await this.closeMenuButton.click();
+  }
+
   async logout(): Promise<void> {
-    await this.menuButton.click();
+    await this.openMenu();
     await this.logoutLink.click();
   }
 
   async resetAppState(): Promise<void> {
-    await this.menuButton.click();
+    await this.openMenu();
     await this.resetLink.click();
+  }
+
+  async openDynamicCatalogMenu(): Promise<void> {
+    await this.openMenu();
+    await this.dynamicCatalogLink.click();
+  }
+
+  dynamicCatalogPageLink(name: 'Lazy Load' | 'Spinner' | 'Slider'): Locator {
+    return this.dynamicCatalogSubmenu.getByRole('button', { name });
   }
 }

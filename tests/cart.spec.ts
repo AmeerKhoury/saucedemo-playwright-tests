@@ -1,4 +1,4 @@
-import { products } from '../data/products';
+import { allProducts, formatPrice, products } from '../data/products';
 import { PASSWORD, users } from '../data/users';
 import { expect, test } from '../fixtures/test';
 
@@ -6,7 +6,7 @@ const { backpack, bikeLight, onesie } = products;
 
 test.describe('Cart', () => {
   test('starts empty', async ({ inventoryPage, header, cartPage }) => {
-    await expect(inventoryPage.items).not.toHaveCount(0);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await expect(header.cartBadge).toBeHidden();
 
     await header.openCart();
@@ -27,14 +27,27 @@ test.describe('Cart', () => {
       await header.openCart();
 
       await expect(cartPage.names).toHaveText([backpack.name, bikeLight.name]);
-      await expect(cartPage.prices).toHaveText([`$${backpack.price}`, `$${bikeLight.price}`]);
+      await expect(cartPage.prices).toHaveText(
+        [backpack, bikeLight].map((p) => formatPrice(p.price)),
+      );
       await expect(cartPage.quantities).toHaveText(['1', '1']);
     },
   );
 
+  test('holds every product at once', async ({ inventoryPage, header, cartPage }) => {
+    for (const { name } of allProducts) {
+      await inventoryPage.addToCart(name);
+    }
+    await expect(header.cartBadge).toHaveText(String(allProducts.length));
+
+    await header.openCart();
+
+    await expect(cartPage.names).toHaveText(allProducts.map(({ name }) => name));
+  });
+
   test('product can be removed from the list', async ({ inventoryPage, header }) => {
     await inventoryPage.addToCart(backpack.name);
-    await expect(inventoryPage.removeButton(backpack.name)).toBeVisible();
+    await expect(inventoryPage.addButton(backpack.name)).toBeHidden();
 
     await inventoryPage.removeFromCart(backpack.name);
 
@@ -42,25 +55,68 @@ test.describe('Cart', () => {
     await expect(header.cartBadge).toBeHidden();
   });
 
-  test('removing one product keeps the others', async ({ inventoryPage, header, cartPage }) => {
+  test('removed product can be added again', async ({ inventoryPage, header, cartPage }) => {
     await inventoryPage.addToCart(backpack.name);
-    await inventoryPage.addToCart(onesie.name);
+    await inventoryPage.removeFromCart(backpack.name);
+    await inventoryPage.addToCart(backpack.name);
     await header.openCart();
 
-    await cartPage.remove(backpack.name);
-
-    await expect(cartPage.names).toHaveText([onesie.name]);
+    await expect(cartPage.names).toHaveText([backpack.name]);
     await expect(header.cartBadge).toHaveText('1');
   });
 
-  test('is kept while shopping continues', async ({ page, inventoryPage, header, cartPage }) => {
+  test('removing one product keeps the others', async ({ inventoryPage, header, cartPage }) => {
+    for (const { name } of [backpack, bikeLight, onesie]) {
+      await inventoryPage.addToCart(name);
+    }
+    await header.openCart();
+
+    await cartPage.remove(bikeLight.name);
+
+    await expect(cartPage.names).toHaveText([backpack.name, onesie.name]);
+    await expect(header.cartBadge).toHaveText('2');
+  });
+
+  test('is empty after removing the last product', async ({ inventoryPage, header, cartPage }) => {
+    await inventoryPage.addToCart(backpack.name);
+    await header.openCart();
+    await cartPage.remove(backpack.name);
+
+    await expect(cartPage.items).toHaveCount(0);
+    await expect(header.cartBadge).toBeHidden();
+
+    await cartPage.continueShoppingButton.click();
+    await expect(inventoryPage.addButton(backpack.name)).toBeVisible();
+  });
+
+  test('product name opens the product page', async ({
+    inventoryPage,
+    header,
+    cartPage,
+    productPage,
+  }) => {
+    await inventoryPage.addToCart(onesie.name);
+    await header.openCart();
+    await cartPage.names.click();
+
+    await expect(productPage.name).toHaveText(onesie.name);
+  });
+
+  test('is kept while shopping continues', async ({ inventoryPage, header, cartPage }) => {
     await inventoryPage.addToCart(backpack.name);
     await header.openCart();
     await cartPage.continueShoppingButton.click();
 
-    await expect(page).toHaveURL(/\/inventory\.html$/);
+    await expect(header.title).toHaveText('Products');
     await expect(inventoryPage.removeButton(backpack.name)).toBeVisible();
     await expect(header.cartBadge).toHaveText('1');
+  });
+
+  test('is kept after a page reload', async ({ inventoryPage, cartPage, openAddress }) => {
+    await inventoryPage.addToCart(backpack.name);
+    await openAddress('/cart.html');
+
+    await expect(cartPage.names).toHaveText([backpack.name]);
   });
 
   test('is kept after logging out and in again', async ({ inventoryPage, header, loginPage }) => {
@@ -71,12 +127,16 @@ test.describe('Cart', () => {
     await expect(header.cartBadge).toHaveText('1');
   });
 
-  test('is emptied by "Reset App State"', async ({ inventoryPage, header }) => {
+  test('is emptied by "Reset App State"', async ({ inventoryPage, header, cartPage }) => {
     await inventoryPage.addToCart(backpack.name);
     await expect(header.cartBadge).toHaveText('1');
 
     await header.resetAppState();
-
     await expect(header.cartBadge).toBeHidden();
+    await header.closeMenu();
+    await header.openCart();
+
+    await expect(header.title).toHaveText('Your Cart');
+    await expect(cartPage.items).toHaveCount(0);
   });
 });

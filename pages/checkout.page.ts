@@ -9,8 +9,12 @@ export class CheckoutPage {
   readonly continueButton: Locator;
   readonly cancelButton: Locator;
   readonly error: Locator;
+  readonly dismissErrorButton: Locator;
 
   readonly itemNames: Locator;
+  readonly itemPrices: Locator;
+  readonly paymentInformation: Locator;
+  readonly shippingInformation: Locator;
   readonly subtotal: Locator;
   readonly tax: Locator;
   readonly total: Locator;
@@ -18,6 +22,7 @@ export class CheckoutPage {
 
   readonly completeHeader: Locator;
   readonly backHomeButton: Locator;
+  readonly receiptButton: Locator;
 
   constructor(page: Page) {
     this.firstName = page.getByTestId('firstName');
@@ -26,10 +31,13 @@ export class CheckoutPage {
     this.continueButton = page.getByTestId('continue');
     this.cancelButton = page.getByTestId('cancel');
     this.error = page.getByTestId('error');
+    this.dismissErrorButton = page.getByTestId('error-button');
 
-    this.itemNames = page
-      .getByTestId('checkout-summary-container')
-      .getByTestId('inventory-item-name');
+    const summary = page.getByTestId('checkout-summary-container');
+    this.itemNames = summary.getByTestId('inventory-item-name');
+    this.itemPrices = summary.getByTestId('inventory-item-price');
+    this.paymentInformation = page.getByTestId('payment-info-value');
+    this.shippingInformation = page.getByTestId('shipping-info-value');
     this.subtotal = page.getByTestId('subtotal-label');
     this.tax = page.getByTestId('tax-label');
     this.total = page.getByTestId('total-label');
@@ -37,6 +45,7 @@ export class CheckoutPage {
 
     this.completeHeader = page.getByTestId('complete-header');
     this.backHomeButton = page.getByTestId('back-to-products');
+    this.receiptButton = page.getByTestId('generate-pdf-order');
   }
 
   async submitInformation(customer: Customer): Promise<void> {

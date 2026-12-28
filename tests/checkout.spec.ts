@@ -1,5 +1,7 @@
-import { customer, TAX_RATE } from '../data/checkout';
-import { products } from '../data/products';
+import { readFile } from 'node:fs/promises';
+import { customer, expectedTotals } from '../data/checkout';
+import { allProducts, formatPrice, products, type Product } from '../data/products';
+import { readPdfText } from '../fixtures/pdf';
 import { expect, test } from '../fixtures/test';
 
 const order = [products.backpack, products.bikeLight];
@@ -17,44 +19,112 @@ test.describe('Checkout', () => {
   test(
     'completes an order and empties the cart',
     { tag: '@smoke' },
-    async ({ page, header, checkoutPage }) => {
+    async ({ page, header, checkoutPage, cartPage }) => {
       await checkoutPage.submitInformation(customer);
       await expect(header.title).toHaveText('Checkout: Overview');
       await checkoutPage.finishButton.click();
 
-      await expect(page).toHaveURL(/\/checkout-complete\.html$/);
       await expect(checkoutPage.completeHeader).toHaveText('Thank you for your order!');
+      await expect(page).toHaveURL(/\/checkout-complete\.html$/);
       await expect(header.cartBadge).toBeHidden();
 
       await checkoutPage.backHomeButton.click();
       await expect(header.title).toHaveText('Products');
+      await header.openCart();
+      await expect(header.title).toHaveText('Your Cart');
+      await expect(cartPage.items).toHaveCount(0);
     },
   );
 
-  test('overview shows the right products and totals', async ({ checkoutPage }) => {
+  test('overview shows products, payment, shipping and totals', async ({ checkoutPage }) => {
     await checkoutPage.submitInformation(customer);
-
-    const subtotal = order.reduce((sum, { price }) => sum + price, 0);
-    const tax = Number((subtotal * TAX_RATE).toFixed(2));
+    const { subtotal, tax, total } = expectedTotals(order);
 
     await expect(checkoutPage.itemNames).toHaveText(order.map(({ name }) => name));
-    await expect(checkoutPage.subtotal).toHaveText(`Item total: $${subtotal.toFixed(2)}`);
-    await expect(checkoutPage.tax).toHaveText(`Tax: $${tax.toFixed(2)}`);
-    await expect(checkoutPage.total).toHaveText(`Total: $${(subtotal + tax).toFixed(2)}`);
+    await expect(checkoutPage.itemPrices).toHaveText(order.map(({ price }) => formatPrice(price)));
+    await expect(checkoutPage.paymentInformation).toHaveText('SauceCard #31337');
+    await expect(checkoutPage.shippingInformation).toHaveText('Free Pony Express Delivery!');
+    await expect(checkoutPage.subtotal).toHaveText(`Item total: ${subtotal}`);
+    await expect(checkoutPage.tax).toHaveText(`Tax: ${tax}`);
+    await expect(checkoutPage.total).toHaveText(`Total: ${total}`);
+  });
+
+  test('receipt PDF matches the order', async ({ page, checkoutPage }) => {
+    await checkoutPage.submitInformation(customer);
+    await checkoutPage.finishButton.click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await checkoutPage.receiptButton.click();
+    const download = await downloadPromise;
+
+    expect(download.suggestedFilename()).toMatch(
+      /^swag-labs-order-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.pdf$/,
+    );
+    const text = await readPdfText(await readFile(await download.path()));
+    const { subtotal, tax, total } = expectedTotals(order);
+    expect(text).toContain(`${customer.firstName} ${customer.lastName}`);
+    expect(text).toContain(customer.postalCode);
+    for (const { name, price } of order) {
+      expect(text).toContain(`${name} ${formatPrice(price)}`);
+    }
+    expect(text).toContain(`Item total ${subtotal}`);
+    expect(text).toContain(`Tax ${tax}`);
+    expect(text).toContain(`Total ${total}`);
   });
 
   const missingFields = [
-    { field: 'firstName', error: 'Error: First Name is required' },
-    { field: 'lastName', error: 'Error: Last Name is required' },
-    { field: 'postalCode', error: 'Error: Postal Code is required' },
-  ] as const;
-
-  for (const { field, error } of missingFields) {
-    test(`requires ${field}`, async ({ page, checkoutPage }) => {
-      await checkoutPage.submitInformation({ ...customer, [field]: '' });
+    { title: 'first name', values: { firstName: '' }, error: 'Error: First Name is required' },
+    { title: 'last name', values: { lastName: '' }, error: 'Error: Last Name is required' },
+    { title: 'postal code', values: { postalCode: '' }, error: 'Error: Postal Code is required' },
+    {
+      title: 'first name before the other fields',
+      values: { firstName: '', lastName: '', postalCode: '' },
+      error: 'Error: First Name is required',
+    },
+  ];
+  for (const { title, values, error } of missingFields) {
+    test(`requires ${title}`, async ({ page, checkoutPage }) => {
+      await checkoutPage.submitInformation({ ...customer, ...values });
 
       await expect(checkoutPage.error).toHaveText(error);
       await expect(page).toHaveURL(/\/checkout-step-one\.html$/);
+    });
+  }
+
+  test('error can be dismissed and corrected', async ({ header, checkoutPage }) => {
+    await checkoutPage.submitInformation({ ...customer, postalCode: '' });
+    await expect(checkoutPage.error).toBeVisible();
+    await checkoutPage.dismissErrorButton.click();
+    await expect(checkoutPage.error).toBeHidden();
+
+    await checkoutPage.postalCode.fill(customer.postalCode);
+    await checkoutPage.continueButton.click();
+
+    await expect(header.title).toHaveText('Checkout: Overview');
+  });
+
+  const unusualCustomers = [
+    { title: 'Arabic name', firstName: 'أمير', lastName: 'الخوري', postalCode: '11118' },
+    {
+      title: 'apostrophe and hyphen',
+      firstName: 'Anne-Marie',
+      lastName: "O'Brien",
+      postalCode: '1',
+    },
+    { title: 'British postcode', firstName: 'Test', lastName: 'Customer', postalCode: 'SW1A 1AA' },
+    {
+      title: '1,000 character name',
+      firstName: 'a'.repeat(1_000),
+      lastName: 'b'.repeat(1_000),
+      postalCode: '11118',
+    },
+  ];
+  for (const { title, ...unusualCustomer } of unusualCustomers) {
+    test(`accepts ${title}`, async ({ header, checkoutPage }) => {
+      await checkoutPage.submitInformation(unusualCustomer);
+
+      await expect(header.title).toHaveText('Checkout: Overview');
+      await expect(checkoutPage.itemNames).toHaveCount(order.length);
     });
   }
 
@@ -77,4 +147,43 @@ test.describe('Checkout', () => {
     await expect(header.title).toHaveText('Products');
     await expect(header.cartBadge).toHaveText(String(order.length));
   });
+
+  test('browser back from the overview returns to the information step', async ({
+    page,
+    header,
+    checkoutPage,
+  }) => {
+    await checkoutPage.submitInformation(customer);
+    await expect(header.title).toHaveText('Checkout: Overview');
+    await page.goBack();
+
+    await expect(header.title).toHaveText('Checkout: Your Information');
+    await expect(header.cartBadge).toHaveText(String(order.length));
+  });
+});
+
+test.describe('Order totals', () => {
+  const orders: { title: string; items: readonly Product[] }[] = [
+    { title: 'the cheapest product', items: [products.onesie] },
+    { title: 'the most expensive product', items: [products.fleeceJacket] },
+    { title: 'two products with the same price', items: [products.boltShirt, products.redShirt] },
+    { title: 'every product', items: allProducts },
+  ];
+
+  for (const { title, items } of orders) {
+    test(`are right for ${title}`, async ({ inventoryPage, header, cartPage, checkoutPage }) => {
+      for (const { name } of items) {
+        await inventoryPage.addToCart(name);
+      }
+      await header.openCart();
+      await cartPage.checkoutButton.click();
+      await checkoutPage.submitInformation(customer);
+
+      const { subtotal, tax, total } = expectedTotals(items);
+      await expect(checkoutPage.itemNames).toHaveCount(items.length);
+      await expect(checkoutPage.subtotal).toHaveText(`Item total: ${subtotal}`);
+      await expect(checkoutPage.tax).toHaveText(`Tax: ${tax}`);
+      await expect(checkoutPage.total).toHaveText(`Total: ${total}`);
+    });
+  }
 });
