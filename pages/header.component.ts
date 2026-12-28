@@ -9,7 +9,7 @@ export class Header {
   private readonly logoutLink: Locator;
   private readonly resetLink: Locator;
 
-  constructor(private readonly page: Page) {
+  constructor(page: Page) {
     this.title = page.getByTestId('title');
     this.cartLink = page.getByTestId('shopping-cart-link');
     this.cartBadge = page.getByTestId('shopping-cart-badge');
@@ -20,8 +20,6 @@ export class Header {
 
   async openCart(): Promise<void> {
     await this.cartLink.click();
-    // The list and the cart share locators, so wait until the cart is really open.
-    await this.page.waitForURL('**/cart.html');
   }
 
   async logout(): Promise<void> {

@@ -53,6 +53,8 @@ tests/      The tests, one file per area
 
 - **Page Objects hold locators and actions, tests hold assertions.** When the UI changes, only one file changes.
 - **Every test starts in a fresh browser context.** Tests don't depend on each other and run in parallel.
+- **Locators are scoped to their page.** The site reuses the same `data-test` names on several pages, so an unscoped
+  locator can match the old page during navigation and make a test flaky.
 - **No fixed waits.** Playwright's assertions retry until the page is ready.
 - **Locators use the site's `data-test` attributes**, or roles and visible text where that reads better.
 - **Totals are calculated in the test** from the product prices, instead of copying the numbers from the page.

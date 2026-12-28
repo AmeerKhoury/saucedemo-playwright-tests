@@ -9,10 +9,11 @@ export class CartPage {
   readonly continueShoppingButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.items = page.getByTestId('inventory-item');
-    this.names = page.getByTestId('inventory-item-name');
-    this.prices = page.getByTestId('inventory-item-price');
-    this.quantities = page.getByTestId('item-quantity');
+    // The product list uses the same test ids, so look only inside the cart.
+    this.items = page.getByTestId('cart-contents-container').getByTestId('inventory-item');
+    this.names = this.items.getByTestId('inventory-item-name');
+    this.prices = this.items.getByTestId('inventory-item-price');
+    this.quantities = this.items.getByTestId('item-quantity');
     this.checkoutButton = page.getByTestId('checkout');
     this.continueShoppingButton = page.getByTestId('continue-shopping');
   }

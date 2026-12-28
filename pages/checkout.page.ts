@@ -27,7 +27,9 @@ export class CheckoutPage {
     this.cancelButton = page.getByTestId('cancel');
     this.error = page.getByTestId('error');
 
-    this.itemNames = page.getByTestId('inventory-item-name');
+    this.itemNames = page
+      .getByTestId('checkout-summary-container')
+      .getByTestId('inventory-item-name');
     this.subtotal = page.getByTestId('subtotal-label');
     this.tax = page.getByTestId('tax-label');
     this.total = page.getByTestId('total-label');

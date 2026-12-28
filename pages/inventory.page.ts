@@ -10,9 +10,9 @@ export class InventoryPage {
   private readonly sortSelect: Locator;
 
   constructor(private readonly page: Page) {
-    this.items = page.getByTestId('inventory-item');
-    this.names = page.getByTestId('inventory-item-name');
-    this.prices = page.getByTestId('inventory-item-price');
+    this.items = page.getByTestId('inventory-list').getByTestId('inventory-item');
+    this.names = this.items.getByTestId('inventory-item-name');
+    this.prices = this.items.getByTestId('inventory-item-price');
     this.images = this.items.getByRole('img');
     this.sortSelect = page.getByTestId('product-sort-container');
   }
@@ -43,8 +43,6 @@ export class InventoryPage {
 
   async openProduct(name: string): Promise<void> {
     await this.item(name).getByTestId('inventory-item-name').click();
-    // The list and the product page share locators, so wait until the product is really open.
-    await this.page.waitForURL('**/inventory-item.html?id=*');
   }
 
   async sortBy(option: SortOption): Promise<void> {
