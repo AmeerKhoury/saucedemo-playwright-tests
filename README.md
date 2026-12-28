@@ -6,7 +6,7 @@ Automated UI tests for the demo shop [saucedemo.com](https://www.saucedemo.com),
 [Playwright](https://playwright.dev) and TypeScript. On every push they run against the real site in Chromium,
 Firefox and WebKit, and the most important ones also with a phone-sized screen.
 
-The project also documents **13 bugs in the shop itself**, besides the 20 planted in its test accounts.
+The project also documents **14 bugs in the shop itself**, besides the 20 planted in its test accounts.
 See the [bug reports](BUGS.md).
 
 ## What is tested
@@ -21,7 +21,7 @@ See the [bug reports](BUGS.md).
 | Navigation      | Side menu, footer links                                                                                                                  |
 | Dynamic catalog | Lazy loading, loading spinner, slider                                                                                                    |
 | Practice pages  | Frames, iframes and shadow DOM, up to 6 levels deep                                                                                      |
-| Known bugs      | 33 bugs, one test each                                                                                                                   |
+| Known bugs      | 34 bugs, one test each                                                                                                                   |
 
 **What saucedemo.com does not have:** sign-up, search, filters, product quantities and a real payment step. The shop
 only offers fixed accounts, sorting, and a fixed payment method on the overview page, so those are what is tested.
@@ -34,7 +34,7 @@ A test that can never fail is worthless, so this was checked on a local copy of 
 
 - The copy was broken in 46 ways, one at a time, such as a wrong tax rate, a login that accepts any password, or a
   missing product. Every one of them makes at least one test fail.
-- All 33 bugs were fixed in the copy. Every bug test reported that its bug was gone.
+- All 34 bugs were fixed in the copy. Every bug test reported that its bug was gone.
 
 ## Run it
 
@@ -63,6 +63,7 @@ Set `BASE_URL` to run the tests against another copy of the shop.
 ```text
 pages/      Page Objects: locators and actions for each page
 fixtures/   Ready-made page objects for the tests, including a logged-in one
+utils/      Helper that reads the text of the PDF receipt
 data/       Users, products and checkout data
 tests/      The tests, one file per area
 ```
@@ -73,7 +74,8 @@ tests/      The tests, one file per area
 - **Every test starts in a fresh browser context.** Tests don't depend on each other and run in parallel.
 - **Locators are scoped to their page.** The site reuses the same `data-test` names on several pages, so an unscoped
   locator can match the old page during navigation and make a test flaky.
-- **No fixed waits.** Playwright's assertions retry until the page is ready.
+- **No fixed waits.** Playwright's assertions retry until the page is ready. Where the site moves or hides things just
+  after a page opens, the page objects wait for that to finish.
 - **Locators use the site's `data-test` attributes**, or roles and visible text where that reads better.
 - **Totals are calculated in the test** from the product prices, instead of copying the numbers from the page.
 - **Known bugs use `test.fail()`.** The test describes the correct behaviour and is expected to fail. When the bug is

@@ -138,6 +138,18 @@ These happen with the normal account, `standard_user`.
 - **Expected:** the page with the iframe opens.
 - **Actual:** a blank page. The link goes to `/iframe` instead of `/frames/iframe.html`.
 
+### BUG-34: Side menu can open without becoming visible
+
+**Severity:** Medium
+
+The closed menu hides itself with a timer, half a second after a page opens. Opening the menu at that moment does not
+cancel the timer. It is hard to do by hand, but it happens on slow computers and in fast automated tests.
+
+1. Open the product list and click the menu button about half a second later.
+
+- **Expected:** the menu appears.
+- **Actual:** the menu is open but invisible.
+
 ## Bugs of `problem_user`
 
 This account and the ones below have bugs planted on purpose for testers to find.
