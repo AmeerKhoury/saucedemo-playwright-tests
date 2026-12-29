@@ -1,15 +1,13 @@
 import { customer, expectedTotals } from '../data/checkout';
-import { products } from '../data/products';
+import { allProducts, products } from '../data/products';
 import { PASSWORD, users } from '../data/users';
 import { expect, test } from '../fixtures/test';
 
-/**
- * Real bugs in the shop, found while writing this suite. They happen with the normal account.
- *
- * Each test describes the CORRECT behaviour. test.fail() tells Playwright that the check after it
- * fails today, so the run is green while the bug exists and turns red as soon as it is fixed.
- * Everything before test.fail() must still pass. BUGS.md has the full bug reports.
- */
+// Bugs that happen with the normal account. The bug reports are in BUGS.md.
+//
+// Each test checks the correct behaviour, so it fails as long as the bug is there. test.fail() tells
+// Playwright to expect that. When the bug gets fixed, the test is reported as "expected to fail, but
+// passed" and test.fail() can be removed.
 test.describe('Bugs in the shop', () => {
   test('BUG-1: item total is rounded to cents', async ({
     inventoryPage,
@@ -36,7 +34,7 @@ test.describe('Bugs in the shop', () => {
     cartPage,
     checkoutPage,
   }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await header.openCart();
     await expect(header.title).toHaveText('Your Cart');
     await expect(cartPage.items).toHaveCount(0);
@@ -126,7 +124,7 @@ test.describe('Bugs in the shop', () => {
     productPage,
     openAddress,
   }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await openAddress('/inventory-item.html?id=99');
     await expect(productPage.name).toHaveText('ITEM NOT FOUND');
 
@@ -141,7 +139,7 @@ test.describe('Bugs in the shop', () => {
     checkoutPage,
     openAddress,
   }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await openAddress('/inventory-item.html?id=99');
     await productPage.addButton.click();
     await expect(header.cartBadge).toHaveText('1');
@@ -149,7 +147,7 @@ test.describe('Bugs in the shop', () => {
     await expect(header.title).toHaveText('Your Cart');
     await openAddress('/checkout-step-one.html');
     await checkoutPage.submitInformation(customer);
-    // Leaving the information step proves that the overview was opened.
+    // The form is gone, so the next step was opened.
     await expect(checkoutPage.firstName).toBeHidden();
 
     test.fail();
@@ -161,7 +159,7 @@ test.describe('Bugs in the shop', () => {
     productPage,
     openAddress,
   }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await openAddress('/inventory-long.html');
     await expect(inventoryPage.items).toHaveCount(22);
     await inventoryPage.openProduct('Sauce Labs Fleece Jacket (M)');
@@ -205,18 +203,23 @@ test.describe('Bugs in the shop', () => {
     await expect(page.locator('iframe[name="contentFrame"]')).toBeVisible();
   });
 
-  test('BUG-34: side menu opens at any moment', async ({ page, inventoryPage, openAddress }) => {
-    // Stop the page's clock, to click exactly when the closed menu hides itself.
+  test('BUG-34: side menu opens at any moment', async ({
+    page,
+    inventoryPage,
+    header,
+    openAddress,
+  }) => {
+    // The menu hides itself after 500 ms. Stop the clock to click just before that.
     await page.clock.install();
     await page.clock.pauseAt(Date.now() + 1_000);
     await openAddress('/inventory.html');
-    await expect(inventoryPage.items).toHaveCount(6);
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await page.clock.runFor(499);
-    await page.getByRole('button', { name: 'Open Menu' }).click();
+    await header.openMenuButton.click();
     await page.clock.runFor(1_000);
-    await expect(page.locator('.bm-menu-wrap')).toHaveAttribute('aria-hidden', 'false');
+    await expect(header.menu).toHaveAttribute('aria-hidden', 'false');
 
     test.fail();
-    await expect(page.getByTestId('logout-sidebar-link')).toBeVisible();
+    await expect(header.logoutLink).toBeVisible();
   });
 });

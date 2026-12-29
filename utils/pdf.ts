@@ -1,6 +1,6 @@
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-/** Returns all text of a PDF file, with single spaces between the pieces. */
+// Returns the text of all pages as one string.
 export async function readPdfText(data: Buffer): Promise<string> {
   const loading = getDocument({ data: new Uint8Array(data), verbosity: 0 });
   const pdf = await loading.promise;

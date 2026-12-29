@@ -4,7 +4,7 @@ import type { SortOption } from '../pages/inventory.page';
 
 test.describe('Product list', () => {
   test(
-    'shows every product with its price and a description',
+    'PRODUCT-01: shows every product with its price and a description',
     { tag: '@smoke' },
     async ({ inventoryPage }) => {
       await expect(inventoryPage.items).toHaveCount(allProducts.length);
@@ -18,7 +18,7 @@ test.describe('Product list', () => {
     },
   );
 
-  test('every product shows its own image, and it loads', async ({ inventoryPage }) => {
+  test('PRODUCT-02: every product shows its own image, and it loads', async ({ inventoryPage }) => {
     for (const { name, image } of allProducts) {
       const picture = inventoryPage.item(name).getByRole('img');
       await expect(picture).toHaveAttribute('src', new RegExp(`/${image}[^/]*\\.jpg$`));
@@ -35,7 +35,9 @@ test.describe('Sorting', () => {
   const byName = allProducts.map(({ name }) => name).sort((a, b) => a.localeCompare(b));
   const byPrice = allProducts.map(({ price }) => price).sort((a, b) => a - b);
 
-  test('offers four options and starts with name, A to Z', async ({ inventoryPage }) => {
+  test('PRODUCT-03: offers four options and starts with name, A to Z', async ({
+    inventoryPage,
+  }) => {
     await expect(inventoryPage.sortSelect.getByRole('option')).toHaveText([
       'Name (A to Z)',
       'Name (Z to A)',
@@ -51,8 +53,8 @@ test.describe('Sorting', () => {
     { option: 'az', label: 'Name (A to Z)', expected: byName },
   ];
   for (const { option, label, expected } of nameSorts) {
-    test(`sorts by ${label}`, async ({ inventoryPage }) => {
-      // Start from another order, so "A to Z" cannot pass without doing anything.
+    test(`PRODUCT-04: sorts by ${label}`, async ({ inventoryPage }) => {
+      // A to Z is the default, so change the order first.
       await inventoryPage.sortBy('hilo');
       await expect(inventoryPage.names.first()).toHaveText(products.fleeceJacket.name);
 
@@ -68,7 +70,7 @@ test.describe('Sorting', () => {
     { option: 'hilo', label: 'Price (high to low)', expected: byPrice.toReversed() },
   ];
   for (const { option, label, expected } of priceSorts) {
-    test(`sorts by ${label}`, async ({ inventoryPage }) => {
+    test(`PRODUCT-05: sorts by ${label}`, async ({ inventoryPage }) => {
       await inventoryPage.sortBy(option);
 
       await expect(inventoryPage.prices).toHaveText(expected.map(formatPrice));
@@ -76,7 +78,7 @@ test.describe('Sorting', () => {
     });
   }
 
-  test('keeps names and prices together', async ({ inventoryPage }) => {
+  test('PRODUCT-06: keeps names and prices together', async ({ inventoryPage }) => {
     await inventoryPage.sortBy('hilo');
     await expect(inventoryPage.names.first()).toHaveText(products.fleeceJacket.name);
 
@@ -87,7 +89,7 @@ test.describe('Sorting', () => {
     }
   });
 
-  test('keeps products in the cart', async ({ inventoryPage, header }) => {
+  test('PRODUCT-07: keeps products in the cart', async ({ inventoryPage, header }) => {
     await inventoryPage.addToCart(products.onesie.name);
     await inventoryPage.sortBy('hilo');
     await expect(inventoryPage.names.first()).toHaveText(products.fleeceJacket.name);
@@ -100,7 +102,7 @@ test.describe('Sorting', () => {
 
 test.describe('Product page', () => {
   for (const { name, price, image } of allProducts) {
-    test(`shows ${name}`, async ({ inventoryPage, productPage }) => {
+    test(`PRODUCT-08: shows ${name}`, async ({ inventoryPage, productPage }) => {
       const description = await inventoryPage
         .item(name)
         .getByTestId('inventory-item-desc')
@@ -116,13 +118,17 @@ test.describe('Product page', () => {
 
   const { name } = products.fleeceJacket;
 
-  test('opens from the product image', async ({ inventoryPage, productPage }) => {
+  test('PRODUCT-09: opens from the product image', async ({ inventoryPage, productPage }) => {
     await inventoryPage.item(name).getByRole('img').click();
 
     await expect(productPage.name).toHaveText(name);
   });
 
-  test('adds and removes the product', async ({ inventoryPage, productPage, header }) => {
+  test('PRODUCT-10: adds and removes the product', async ({
+    inventoryPage,
+    productPage,
+    header,
+  }) => {
     await inventoryPage.openProduct(name);
 
     await productPage.addButton.click();
@@ -133,7 +139,10 @@ test.describe('Product page', () => {
     await expect(productPage.addButton).toBeVisible();
   });
 
-  test('knows that the product is already in the cart', async ({ inventoryPage, productPage }) => {
+  test('PRODUCT-11: knows that the product is already in the cart', async ({
+    inventoryPage,
+    productPage,
+  }) => {
     await inventoryPage.addToCart(name);
     await inventoryPage.openProduct(name);
 
@@ -142,7 +151,11 @@ test.describe('Product page', () => {
     await expect(productPage.addButton).toBeHidden();
   });
 
-  test('back button returns to the list', async ({ inventoryPage, productPage, header }) => {
+  test('PRODUCT-12: back button returns to the list', async ({
+    inventoryPage,
+    productPage,
+    header,
+  }) => {
     await inventoryPage.openProduct(name);
     await productPage.backButton.click();
 
@@ -150,7 +163,11 @@ test.describe('Product page', () => {
     await expect(inventoryPage.items).toHaveCount(allProducts.length);
   });
 
-  test('opens from a direct link', async ({ inventoryPage, productPage, openAddress }) => {
+  test('PRODUCT-13: opens from a direct link', async ({
+    inventoryPage,
+    productPage,
+    openAddress,
+  }) => {
     await expect(inventoryPage.items).toHaveCount(allProducts.length);
     await openAddress('/inventory-item.html?id=4');
 
@@ -158,7 +175,7 @@ test.describe('Product page', () => {
   });
 
   for (const query of ['?id=6', '?id=-1', '?id=abc', '?id=', '']) {
-    test(`says "not found" for "inventory-item.html${query}"`, async ({
+    test(`PRODUCT-14: says "not found" for "inventory-item.html${query}"`, async ({
       inventoryPage,
       productPage,
       openAddress,

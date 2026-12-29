@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-/** Extra pages the site offers for practising with frames and shadow DOM. No login needed. */
+// Extra pages of the site for practising frames and shadow DOM. They need no login.
 test.describe('Practice pages', () => {
-  test('frames: every nested frame shows its content', async ({ page }) => {
+  test('PRACTICE-01: frames: every nested frame shows its content', async ({ page }) => {
     await page.goto('/frames/frame.html');
     const content = page.frameLocator('frame[name="contentFrame"]');
 
@@ -17,7 +17,7 @@ test.describe('Practice pages', () => {
     ).toHaveText('Merchant Detail');
   });
 
-  test('iframes: every nested iframe shows its content', async ({ page }) => {
+  test('PRACTICE-02: iframes: every nested iframe shows its content', async ({ page }) => {
     await page.goto('/frames/iframe.html');
     const content = page.frameLocator('iframe[name="contentFrame"]');
 
@@ -30,7 +30,7 @@ test.describe('Practice pages', () => {
     );
   });
 
-  test('shadow DOM: page styles do not reach the shadow card', async ({ page }) => {
+  test('PRACTICE-03: shadow DOM: page styles do not reach the shadow card', async ({ page }) => {
     await page.goto('/shadow-dom/index.html');
     await page.locator('#shadow-root').click();
 
@@ -41,14 +41,14 @@ test.describe('Practice pages', () => {
     expect(await shadowCard.evaluate(color)).not.toBe(await lightCard.evaluate(color));
   });
 
-  test('shadow DOM: closed mode hides the content from scripts', async ({ page }) => {
+  test('PRACTICE-04: shadow DOM: closed mode hides the content from scripts', async ({ page }) => {
     await page.goto('/shadow-dom/shadow-root.html?modeOpen=false');
 
     await expect(page.locator('#mode-indicator')).toHaveText('closed');
     expect(await page.locator('#shadow-host').evaluate((host) => host.shadowRoot)).toBeNull();
   });
 
-  test('shadow DOM: nested shadow roots are reachable', async ({ page }) => {
+  test('PRACTICE-05: shadow DOM: nested shadow roots are reachable', async ({ page }) => {
     await page.goto('/shadow-dom/index.html');
     await page.locator('#nested-shadow-root').click();
 
@@ -56,7 +56,7 @@ test.describe('Practice pages', () => {
     await expect(page.locator('#inner #inner-paragraph')).toContainText('INNER shadow root');
   });
 
-  test('mixed: iframe inside a shadow root', async ({ page }) => {
+  test('PRACTICE-06: mixed: iframe inside a shadow root', async ({ page }) => {
     await page.goto('/mixed-nesting/index.html');
     await page.locator('#iframe-in-shadow').click();
 
@@ -65,7 +65,7 @@ test.describe('Practice pages', () => {
     );
   });
 
-  test('mixed: shadow root inside an iframe', async ({ page }) => {
+  test('PRACTICE-07: mixed: shadow root inside an iframe', async ({ page }) => {
     await page.goto('/mixed-nesting/index.html');
     await page.locator('#shadow-in-iframe').click();
 
@@ -74,7 +74,7 @@ test.describe('Practice pages', () => {
     );
   });
 
-  test('mixed: content six levels deep', async ({ page }) => {
+  test('PRACTICE-08: mixed: content six levels deep', async ({ page }) => {
     await page.goto('/mixed-nesting/index.html');
     await page.locator('#deep-nested').click();
 

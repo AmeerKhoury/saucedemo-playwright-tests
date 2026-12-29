@@ -9,19 +9,16 @@ import { LoginPage } from '../pages/login.page';
 import { ProductPage } from '../pages/product.page';
 
 interface Options {
-  /** The account that `inventoryPage` logs in with. */
-  user: string;
+  user: string; // the account inventoryPage logs in with
 }
 
 interface Fixtures {
   loginPage: LoginPage;
   header: Header;
-  /** The product list, already logged in as `user`. */
-  inventoryPage: InventoryPage;
+  inventoryPage: InventoryPage; // already logged in
   productPage: ProductPage;
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
-  /** Opens an address like a customer who types it in the address bar. */
   openAddress: (path: string) => Promise<void>;
 }
 
@@ -37,7 +34,7 @@ export const test = base.extend<Options & Fixtures>({
     await loginPage.login(user, PASSWORD);
     const inventoryPage = new InventoryPage(page);
     await expect(inventoryPage.items).toHaveCount(allProducts.length);
-    // On a phone the images push the buttons down while they load.
+    // On a phone the buttons move while the images load, so wait for all images.
     await expect
       .poll(() =>
         inventoryPage.images.evaluateAll((images: HTMLImageElement[]) =>
@@ -52,8 +49,7 @@ export const test = base.extend<Options & Fixtures>({
   checkoutPage: async ({ page }, use) => use(new CheckoutPage(page)),
   openAddress: async ({ page }, use) =>
     use(async (path) => {
-      // The host answers with a page that redirects into the app with JavaScript, so do not wait for
-      // that first page to finish loading. The test's next assertion waits for the real one.
+      // The site first sends a small page that redirects to the real one, so don't wait for it to load.
       await page.goto(path, { waitUntil: 'commit' });
     }),
 });

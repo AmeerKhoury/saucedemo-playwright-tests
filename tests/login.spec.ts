@@ -8,7 +8,7 @@ const NO_PASSWORD = 'Epic sadface: Password is required';
 
 test.describe('Login', () => {
   test(
-    'standard user reaches the product list',
+    'LOGIN-01: standard user reaches the product list',
     { tag: '@smoke' },
     async ({ page, loginPage, header }) => {
       await loginPage.login(users.standard, PASSWORD);
@@ -19,21 +19,21 @@ test.describe('Login', () => {
   );
 
   for (const username of [users.problem, users.error, users.visual]) {
-    test(`${username} can log in`, async ({ loginPage, header }) => {
+    test(`LOGIN-02: ${username} can log in`, async ({ loginPage, header }) => {
       await loginPage.login(username, PASSWORD);
 
       await expect(header.title).toHaveText('Products');
     });
   }
 
-  test('performance_glitch_user can log in, slowly', async ({ loginPage, header }) => {
+  test('LOGIN-03: performance_glitch_user can log in, slowly', async ({ loginPage, header }) => {
     await loginPage.login(users.performanceGlitch, PASSWORD);
 
-    // This account freezes the page for several seconds on purpose.
+    // This account is slow on purpose.
     await expect(header.title).toHaveText('Products', { timeout: 25_000 });
   });
 
-  test('works with the Enter key', async ({ loginPage, header }) => {
+  test('LOGIN-04: works with the Enter key', async ({ loginPage, header }) => {
     await loginPage.username.fill(users.standard);
     await loginPage.username.press('Tab');
     await expect(loginPage.password).toBeFocused();
@@ -43,11 +43,11 @@ test.describe('Login', () => {
     await expect(header.title).toHaveText('Products');
   });
 
-  test('password is hidden while typing', async ({ loginPage }) => {
+  test('LOGIN-05: password is hidden while typing', async ({ loginPage }) => {
     await expect(loginPage.password).toHaveAttribute('type', 'password');
   });
 
-  test('page lists the accepted accounts', async ({ page, loginPage }) => {
+  test('LOGIN-06: page lists the accepted accounts', async ({ page, loginPage }) => {
     await expect(loginPage.loginButton).toBeVisible();
     for (const username of Object.values(users)) {
       await expect(page.getByTestId('login-credentials')).toContainText(username);
@@ -115,7 +115,7 @@ test.describe('Rejected login', () => {
   ];
 
   for (const { title, username, password, error } of rejected) {
-    test(`rejects ${title}`, async ({ page, loginPage }) => {
+    test(`LOGIN-07: rejects ${title}`, async ({ page, loginPage }) => {
       await loginPage.login(username, password);
 
       await expect(loginPage.error).toHaveText(error);
@@ -124,7 +124,7 @@ test.describe('Rejected login', () => {
     });
   }
 
-  test('error message can be dismissed', async ({ loginPage }) => {
+  test('LOGIN-08: error message can be dismissed', async ({ loginPage }) => {
     await loginPage.login('', '');
     await expect(loginPage.error).toBeVisible();
 
@@ -134,7 +134,7 @@ test.describe('Rejected login', () => {
     await expect(loginPage.errorIcons).toHaveCount(0);
   });
 
-  test('user can correct the password and get in', async ({ loginPage, header }) => {
+  test('LOGIN-09: user can correct the password and get in', async ({ loginPage, header }) => {
     await loginPage.login(users.standard, 'wrong');
     await expect(loginPage.error).toHaveText(NO_MATCH);
     await expect(loginPage.username).toHaveValue(users.standard);

@@ -14,8 +14,8 @@ export const customer: Customer = {
   postalCode: '11118',
 };
 
-/** What an order should cost, worked out in cents so there are no rounding surprises. */
-export function expectedTotals(order: readonly Product[]) {
+// Calculated in cents, because adding prices like 9.99 + 49.99 gives rounding errors.
+export function expectedTotals(order: Product[]) {
   const subtotal = order.reduce((sum, { price }) => sum + Math.round(price * 100), 0);
   const tax = Math.round(subtotal * TAX_RATE);
   const format = (cents: number) => `$${(cents / 100).toFixed(2)}`;

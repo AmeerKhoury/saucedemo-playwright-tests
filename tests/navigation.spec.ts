@@ -1,9 +1,12 @@
-import { products } from '../data/products';
+import { allProducts, products } from '../data/products';
 import { expect, test } from '../fixtures/test';
 
 test.describe('Side menu', () => {
-  test('opens and closes', async ({ inventoryPage, header }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+  test.beforeEach(async ({ inventoryPage }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+  });
+
+  test('NAV-01: opens and closes', async ({ header }) => {
     await expect(header.menu).toHaveAttribute('aria-hidden', 'true');
 
     await header.openMenu();
@@ -15,7 +18,7 @@ test.describe('Side menu', () => {
     await expect(header.allItemsLink).not.toBeInViewport();
   });
 
-  test('"All Items" returns to the product list', async ({ inventoryPage, header }) => {
+  test('NAV-02: "All Items" returns to the product list', async ({ inventoryPage, header }) => {
     await inventoryPage.addToCart(products.backpack.name);
     await header.openCart();
     await expect(header.title).toHaveText('Your Cart');
@@ -26,15 +29,13 @@ test.describe('Side menu', () => {
     await expect(header.title).toHaveText('Products');
   });
 
-  test('"About" links to Sauce Labs', async ({ inventoryPage, header }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+  test('NAV-03: "About" links to Sauce Labs', async ({ header }) => {
     await header.openMenu();
 
     await expect(header.aboutLink).toHaveAttribute('href', 'https://saucelabs.com/');
   });
 
-  test('"Dynamic Catalog" expands and collapses', async ({ inventoryPage, header }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+  test('NAV-04: "Dynamic Catalog" expands and collapses', async ({ header }) => {
     await header.openMenu();
     await expect(header.dynamicCatalogSubmenu).toBeHidden();
 
@@ -51,6 +52,10 @@ test.describe('Side menu', () => {
 });
 
 test.describe('Footer', () => {
+  test.beforeEach(async ({ inventoryPage }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+  });
+
   const links = [
     { id: 'social-x', href: 'https://x.com/saucelabs' },
     { id: 'social-facebook', href: 'https://www.facebook.com/saucelabs' },
@@ -58,17 +63,13 @@ test.describe('Footer', () => {
   ];
 
   for (const { id, href } of links) {
-    test(`${id} links to the right page in a new tab`, async ({ page, inventoryPage }) => {
-      await expect(inventoryPage.items).toHaveCount(6);
-
+    test(`NAV-05: ${id} links to the right page in a new tab`, async ({ page }) => {
       await expect(page.getByTestId(id)).toHaveAttribute('href', href);
       await expect(page.getByTestId(id)).toHaveAttribute('target', '_blank');
     });
   }
 
-  test('shows the current year', async ({ page, inventoryPage }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
-
+  test('NAV-06: shows the current year', async ({ page }) => {
     const year = await page.evaluate(() => new Date().getFullYear());
     await expect(page.getByTestId('footer-copy')).toContainText(`© ${year} Sauce Labs`);
   });

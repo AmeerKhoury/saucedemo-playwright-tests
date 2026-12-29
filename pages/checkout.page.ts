@@ -2,8 +2,9 @@ import type { Locator, Page } from '@playwright/test';
 import type { Customer } from '../data/checkout';
 import { Header } from './header.component';
 
-/** The three checkout steps: your information, overview and complete. */
+// Covers all three checkout steps: information, overview and complete.
 export class CheckoutPage {
+  // Step 1: information
   readonly firstName: Locator;
   readonly lastName: Locator;
   readonly postalCode: Locator;
@@ -12,6 +13,7 @@ export class CheckoutPage {
   readonly error: Locator;
   readonly dismissErrorButton: Locator;
 
+  // Step 2: overview
   readonly itemNames: Locator;
   readonly itemPrices: Locator;
   readonly paymentInformation: Locator;
@@ -21,6 +23,7 @@ export class CheckoutPage {
   readonly total: Locator;
   readonly finishButton: Locator;
 
+  // Step 3: complete
   readonly completeImage: Locator;
   readonly completeHeader: Locator;
   readonly backHomeButton: Locator;
@@ -63,9 +66,9 @@ export class CheckoutPage {
     await this.continueButton.click();
   }
 
-  /** Finishes the order and waits for the image, because loading it moves the buttons below it. */
   async finish(): Promise<void> {
     await this.finishButton.click();
+    // The buttons move down when this image loads, so wait for it before clicking them.
     await this.completeImage.waitFor();
   }
 }

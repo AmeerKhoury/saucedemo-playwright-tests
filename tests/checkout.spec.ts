@@ -17,7 +17,7 @@ test.describe('Checkout', () => {
   });
 
   test(
-    'completes an order and empties the cart',
+    'CHECKOUT-01: completes an order and empties the cart',
     { tag: '@smoke' },
     async ({ page, header, checkoutPage, cartPage }) => {
       await checkoutPage.submitInformation(customer);
@@ -36,7 +36,9 @@ test.describe('Checkout', () => {
     },
   );
 
-  test('overview shows products, payment, shipping and totals', async ({ checkoutPage }) => {
+  test('CHECKOUT-02: overview shows products, payment, shipping and totals', async ({
+    checkoutPage,
+  }) => {
     await checkoutPage.submitInformation(customer);
     const { subtotal, tax, total } = expectedTotals(order);
 
@@ -49,7 +51,7 @@ test.describe('Checkout', () => {
     await expect(checkoutPage.total).toHaveText(`Total: ${total}`);
   });
 
-  test('receipt PDF matches the order', async ({ page, checkoutPage }) => {
+  test('CHECKOUT-03: receipt PDF matches the order', async ({ page, checkoutPage }) => {
     await checkoutPage.submitInformation(customer);
     await checkoutPage.finish();
 
@@ -83,7 +85,7 @@ test.describe('Checkout', () => {
     },
   ];
   for (const { title, values, error } of missingFields) {
-    test(`requires ${title}`, async ({ page, checkoutPage }) => {
+    test(`CHECKOUT-04: requires ${title}`, async ({ page, checkoutPage }) => {
       await checkoutPage.submitInformation({ ...customer, ...values });
 
       await expect(checkoutPage.error).toHaveText(error);
@@ -91,7 +93,7 @@ test.describe('Checkout', () => {
     });
   }
 
-  test('error can be dismissed and corrected', async ({ header, checkoutPage }) => {
+  test('CHECKOUT-05: error can be dismissed and corrected', async ({ header, checkoutPage }) => {
     await checkoutPage.submitInformation({ ...customer, postalCode: '' });
     await expect(checkoutPage.error).toBeVisible();
     await checkoutPage.dismissErrorButton.click();
@@ -120,7 +122,7 @@ test.describe('Checkout', () => {
     },
   ];
   for (const { title, ...unusualCustomer } of unusualCustomers) {
-    test(`accepts ${title}`, async ({ header, checkoutPage }) => {
+    test(`CHECKOUT-06: accepts ${title}`, async ({ header, checkoutPage }) => {
       await checkoutPage.submitInformation(unusualCustomer);
 
       await expect(header.title).toHaveText('Checkout: Overview');
@@ -128,7 +130,7 @@ test.describe('Checkout', () => {
     });
   }
 
-  test('cancel on the information step returns to the cart', async ({
+  test('CHECKOUT-07: cancel on the information step returns to the cart', async ({
     header,
     checkoutPage,
     cartPage,
@@ -139,7 +141,10 @@ test.describe('Checkout', () => {
     await expect(cartPage.items).toHaveCount(order.length);
   });
 
-  test('cancel on the overview step keeps the cart', async ({ header, checkoutPage }) => {
+  test('CHECKOUT-08: cancel on the overview step keeps the cart', async ({
+    header,
+    checkoutPage,
+  }) => {
     await checkoutPage.submitInformation(customer);
     await expect(header.title).toHaveText('Checkout: Overview');
     await checkoutPage.cancelButton.click();
@@ -148,7 +153,7 @@ test.describe('Checkout', () => {
     await expect(header.cartBadge).toHaveText(String(order.length));
   });
 
-  test('browser back from the overview returns to the information step', async ({
+  test('CHECKOUT-09: browser back from the overview returns to the information step', async ({
     page,
     header,
     checkoutPage,
@@ -163,7 +168,7 @@ test.describe('Checkout', () => {
 });
 
 test.describe('Order totals', () => {
-  const orders: { title: string; items: readonly Product[] }[] = [
+  const orders: { title: string; items: Product[] }[] = [
     { title: 'the cheapest product', items: [products.onesie] },
     { title: 'the most expensive product', items: [products.fleeceJacket] },
     { title: 'two products with the same price', items: [products.boltShirt, products.redShirt] },
@@ -171,7 +176,12 @@ test.describe('Order totals', () => {
   ];
 
   for (const { title, items } of orders) {
-    test(`are right for ${title}`, async ({ inventoryPage, header, cartPage, checkoutPage }) => {
+    test(`CHECKOUT-10: are right for ${title}`, async ({
+      inventoryPage,
+      header,
+      cartPage,
+      checkoutPage,
+    }) => {
       for (const { name } of items) {
         await inventoryPage.addToCart(name);
       }

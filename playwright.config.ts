@@ -6,11 +6,13 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
   forbidOnly: isCI,
-  // A retry records a trace for debugging. It never hides a problem: a flaky test fails the run.
+  // The retry is only there to record a trace. A flaky test still fails the run.
   retries: isCI ? 1 : 0,
   failOnFlakyTests: isCI,
   workers: isCI ? 2 : undefined,
-  reporter: [['list'], ['html', { open: 'never' }], ...(isCI ? [['github'] as const] : [])],
+  reporter: isCI
+    ? [['list'], ['html', { open: 'never' }], ['github']]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com',
     testIdAttribute: 'data-test',

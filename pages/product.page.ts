@@ -10,7 +10,7 @@ export class ProductPage {
   readonly backButton: Locator;
 
   constructor(page: Page) {
-    // The product list uses the same test ids, so look only inside the product page.
+    // The product list has the same test ids, so search only inside the product page.
     const details = page.locator('#inventory_item_container');
     this.name = details.getByTestId('inventory-item-name');
     this.price = details.getByTestId('inventory-item-price');

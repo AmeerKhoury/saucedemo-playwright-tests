@@ -3,10 +3,8 @@ import { formatPrice, products } from '../data/products';
 import { PASSWORD, users } from '../data/users';
 import { expect, test } from '../fixtures/test';
 
-/**
- * The site has accounts with bugs planted on purpose for testers to find.
- * How these tests work is explained in bugs-shop.spec.ts. BUGS.md has the bug reports.
- */
+// These accounts have bugs on purpose, for testers to find. The bug reports are in BUGS.md.
+// bugs-shop.spec.ts explains how test.fail() is used.
 const { backpack, bikeLight, boltShirt, fleeceJacket, onesie, redShirt } = products;
 
 test.describe('Bugs of problem_user', () => {

@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** The bar at the top of every page after login: title, cart icon and side menu. */
+// The top bar (title, cart, side menu) that every page has after login.
 export class Header {
   readonly title: Locator;
   readonly cartLink: Locator;
@@ -10,10 +10,10 @@ export class Header {
   readonly aboutLink: Locator;
   readonly dynamicCatalogLink: Locator;
   readonly dynamicCatalogSubmenu: Locator;
-  private readonly openMenuButton: Locator;
-  private readonly closeMenuButton: Locator;
-  private readonly logoutLink: Locator;
-  private readonly resetLink: Locator;
+  readonly openMenuButton: Locator;
+  readonly closeMenuButton: Locator;
+  readonly logoutLink: Locator;
+  readonly resetLink: Locator;
 
   constructor(page: Page) {
     this.title = page.getByTestId('title');
@@ -34,11 +34,8 @@ export class Header {
     await this.cartLink.click();
   }
 
-  /**
-   * Waits until the page has finished opening. The closed side menu takes away the keyboard focus right
-   * after a page opens and hides itself half a second later. Before that, typed text can get lost and the
-   * menu can open without becoming visible (BUG-34).
-   */
+  // The side menu needs half a second to hide after a page opens. Until then it can steal the focus
+  // from an input, and opening it can leave it invisible (BUG-34).
   async waitUntilReady(): Promise<void> {
     await this.menu.waitFor({ state: 'hidden' });
   }

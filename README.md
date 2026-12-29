@@ -6,8 +6,14 @@ Automated UI tests for the demo shop [saucedemo.com](https://www.saucedemo.com),
 [Playwright](https://playwright.dev) and TypeScript. On every push they run against the real site in Chromium,
 Firefox and WebKit, and the most important ones also with a phone-sized screen.
 
-The project also documents **14 bugs in the shop itself**, besides the 20 planted in its test accounts.
-See the [bug reports](BUGS.md).
+The tests also document **14 bugs in the shop itself**, besides the 20 planted in its test accounts.
+
+## Documentation
+
+- [Test plan](docs/test-plan.md): scope, risks, approach, and when a run is good
+- [Test cases](docs/test-cases.md): all 105 cases, with the same ids as the automated tests
+- [Bug reports](BUGS.md): 34 bugs with steps, expected and actual result
+- [Project guide](docs/project-guide.md): how the code works and why it is built this way
 
 ## What is tested
 
@@ -26,15 +32,6 @@ See the [bug reports](BUGS.md).
 **What saucedemo.com does not have:** sign-up, search, filters, product quantities and a real payment step. The shop
 only offers fixed accounts, sorting, and a fixed payment method on the overview page, so those are what is tested.
 Links to other websites are checked by their address, not opened.
-
-## Can these tests fail?
-
-A test that can never fail is worthless, so this was checked on a local copy of the shop's
-[public source code](https://github.com/saucelabs/sample-app-web):
-
-- The copy was broken in 46 ways, one at a time, such as a wrong tax rate, a login that accepts any password, or a
-  missing product. Every one of them makes at least one test fail.
-- All 34 bugs were fixed in the copy. Every bug test reported that its bug was gone.
 
 ## Run it
 
@@ -61,27 +58,13 @@ Set `BASE_URL` to run the tests against another copy of the shop.
 ## Project structure
 
 ```text
-pages/      Page Objects: locators and actions for each page
-fixtures/   Ready-made page objects for the tests, including a logged-in one
-utils/      Helper that reads the text of the PDF receipt
-data/       Users, products and checkout data
 tests/      The tests, one file per area
+pages/      Page Objects: locators and actions for each page
+fixtures/   Page objects ready to use in the tests, including the login
+data/       Accounts, products and customer data
+utils/      Reads the text of the PDF receipt
+docs/       Test plan, test cases and project guide
 ```
-
-## Design decisions
-
-- **Page Objects hold locators and actions, tests hold assertions.** When the UI changes, only one file changes.
-- **Every test starts in a fresh browser context.** Tests don't depend on each other and run in parallel.
-- **Locators are scoped to their page.** The site reuses the same `data-test` names on several pages, so an unscoped
-  locator can match the old page during navigation and make a test flaky.
-- **No fixed waits.** Playwright's assertions retry until the page is ready. Where the site moves or hides things just
-  after a page opens, the page objects wait for that to finish.
-- **Locators use the site's `data-test` attributes**, or roles and visible text where that reads better.
-- **Totals are calculated in the test** from the product prices, instead of copying the numbers from the page.
-- **Known bugs use `test.fail()`.** The test describes the correct behaviour and is expected to fail. When the bug is
-  fixed, the run turns red and the test can become a normal one. In the list output these tests show ✘ but count as
-  passed.
-- **A flaky test fails the run.** CI retries once to record a trace, but passing on the retry is not good enough.
 
 ## CI
 

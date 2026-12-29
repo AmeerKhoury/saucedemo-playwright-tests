@@ -2,9 +2,12 @@ import { allProducts, formatPrice, products } from '../data/products';
 import { expect, test } from '../fixtures/test';
 
 test.describe('Dynamic catalog', () => {
+  test.beforeEach(async ({ inventoryPage }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+  });
+
   for (const name of ['Lazy Load', 'Spinner', 'Slider'] as const) {
-    test(`side menu opens the ${name} page`, async ({ inventoryPage, header }) => {
-      await expect(inventoryPage.items).toHaveCount(6);
+    test(`CATALOG-01: side menu opens the ${name} page`, async ({ header }) => {
       await header.openDynamicCatalogMenu();
       await header.dynamicCatalogPageLink(name).click();
 
@@ -12,14 +15,13 @@ test.describe('Dynamic catalog', () => {
     });
   }
 
-  test('lazy load shows more products while scrolling', async ({ page, inventoryPage, header }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
+  test('CATALOG-02: lazy load shows more products while scrolling', async ({ page, header }) => {
     await header.openDynamicCatalogMenu();
     await header.dynamicCatalogPageLink('Lazy Load').click();
     await expect(header.title).toHaveText('Dynamic Catalog - Lazy Load');
     await expect(page.getByTestId('lazy-load-item-0-name')).toHaveText(products.bikeLight.name);
 
-    // Not on the page yet: it only appears after scrolling down far enough.
+    // This item is only added after scrolling down.
     const laterItem = page.getByTestId('lazy-load-item-20');
     await expect(laterItem).toHaveCount(0);
 
@@ -34,14 +36,8 @@ test.describe('Dynamic catalog', () => {
     );
   });
 
-  test('spinner is replaced by the products', async ({
-    page,
-    inventoryPage,
-    header,
-    openAddress,
-  }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
-    // Stop the page's clock, so the spinner cannot disappear before the test has seen it.
+  test('CATALOG-03: spinner is replaced by the products', async ({ page, header, openAddress }) => {
+    // Stop the clock, otherwise the spinner can be gone before it is checked.
     await page.clock.install();
     await page.clock.pauseAt(Date.now() + 1_000);
     await openAddress('/dynamic-catalog-spinner.html');
@@ -61,14 +57,12 @@ test.describe('Dynamic catalog', () => {
     }
   });
 
-  test('slider moves on by itself and with the dots', async ({
+  test('CATALOG-04: slider moves on by itself and with the dots', async ({
     page,
-    inventoryPage,
     header,
     openAddress,
   }) => {
-    await expect(inventoryPage.items).toHaveCount(6);
-    // Control the page's clock, so the slider only moves when the test says so.
+    // Stop the clock, so the slider only moves when the test moves the time.
     await page.clock.install();
     await page.clock.pauseAt(Date.now() + 1_000);
     await openAddress('/dynamic-catalog-slider.html');

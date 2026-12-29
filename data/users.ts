@@ -1,4 +1,4 @@
-// Public demo accounts, printed on the saucedemo.com login page.
+// These accounts are public, the login page lists them.
 export const PASSWORD = 'secret_sauce';
 
 export const users = {
@@ -8,4 +8,4 @@ export const users = {
   performanceGlitch: 'performance_glitch_user',
   error: 'error_user',
   visual: 'visual_user',
-} as const;
+};

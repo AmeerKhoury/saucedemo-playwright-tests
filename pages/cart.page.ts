@@ -9,7 +9,7 @@ export class CartPage {
   readonly continueShoppingButton: Locator;
 
   constructor(private readonly page: Page) {
-    // The product list uses the same test ids, so look only inside the cart.
+    // The product list has the same test ids, so search only inside the cart.
     this.items = page.getByTestId('cart-contents-container').getByTestId('inventory-item');
     this.names = this.items.getByTestId('inventory-item-name');
     this.prices = this.items.getByTestId('inventory-item-price');
