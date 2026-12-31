@@ -128,6 +128,9 @@ test expects an empty list, so a failed test shows the rule and the element.
 2. Check formatting, lint and types. These are fast, so they come first
 3. Install the browsers and run all tests
 4. Save the HTML report, also when a test failed
+5. On `main`, put the report online at <https://ameerkhoury.github.io/saucedemo-playwright-tests/>
+
+The report is published by a second job, `publish-report`. Only that job may write to GitHub Pages.
 
 ## Adding a test
 

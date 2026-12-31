@@ -107,6 +107,7 @@ correct behaviour and is marked with `test.fail()`, so the run turns red when th
 
 ## Results
 
-- HTML report of every run, for 14 days, under **Artifacts** on the
+- [HTML report of the latest run](https://ameerkhoury.github.io/saucedemo-playwright-tests/)
+- Reports of older runs, for 14 days, under **Artifacts** on the
   [Actions page](https://github.com/AmeerKhoury/saucedemo-playwright-tests/actions)
 - Bug reports in [BUGS.md](../BUGS.md)

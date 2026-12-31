@@ -8,6 +8,8 @@ Firefox and WebKit, and the most important ones also with a phone-sized screen.
 
 The tests also document **19 bugs in the shop itself**, besides the 20 planted in its test accounts.
 
+**[See the report of the latest run](https://ameerkhoury.github.io/saucedemo-playwright-tests/)**
+
 ## Documentation
 
 - [Test plan](docs/test-plan.md): scope, risks, approach, and when a run is good
@@ -70,4 +72,5 @@ docs/       Test plan, test cases and project guide
 ## CI
 
 [GitHub Actions](.github/workflows/tests.yml) checks formatting, linting and types, then runs all tests.
-The HTML report of each run can be downloaded from the run's page, under **Artifacts**.
+After each run on `main`, the [HTML report](https://ameerkhoury.github.io/saucedemo-playwright-tests/) is put online with GitHub Pages. The reports of older runs can be
+downloaded from the run's page, under **Artifacts**.
