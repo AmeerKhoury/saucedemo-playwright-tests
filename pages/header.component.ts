@@ -6,6 +6,7 @@ export class Header {
   readonly cartLink: Locator;
   readonly cartBadge: Locator;
   readonly menu: Locator;
+  readonly hiddenMenu: Locator;
   readonly allItemsLink: Locator;
   readonly aboutLink: Locator;
   readonly dynamicCatalogLink: Locator;
@@ -20,6 +21,7 @@ export class Header {
     this.cartLink = page.getByTestId('shopping-cart-link');
     this.cartBadge = page.getByTestId('shopping-cart-badge');
     this.menu = page.locator('.bm-menu-wrap');
+    this.hiddenMenu = page.locator('.bm-menu-wrap[hidden]');
     this.allItemsLink = page.getByTestId('inventory-sidebar-link');
     this.aboutLink = page.getByTestId('about-sidebar-link');
     this.dynamicCatalogLink = page.getByTestId('dynamic-catalog-sidebar-link');
@@ -37,7 +39,8 @@ export class Header {
   // The side menu needs half a second to hide after a page opens. Until then it can steal the focus
   // from an input, and opening it can leave it invisible (BUG-34).
   async waitUntilReady(): Promise<void> {
-    await this.menu.waitFor({ state: 'hidden' });
+    // Not menu.waitFor({ state: 'hidden' }): that also passes when the page has not loaded yet.
+    await this.hiddenMenu.waitFor({ state: 'attached' });
   }
 
   async openMenu(): Promise<void> {

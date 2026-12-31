@@ -66,7 +66,7 @@ test.describe('Bugs of problem_user', () => {
     await inventoryPage.addToCart(backpack.name);
     await header.openCart();
     await cartPage.checkoutButton.click();
-    await header.waitUntilReady();
+    await checkoutPage.waitForForm();
     await checkoutPage.lastName.fill(customer.lastName);
 
     test.fail();
@@ -170,7 +170,7 @@ test.describe('Bugs of error_user', () => {
     await inventoryPage.addToCart(backpack.name);
     await header.openCart();
     await cartPage.checkoutButton.click();
-    await header.waitUntilReady();
+    await checkoutPage.waitForForm();
     await checkoutPage.lastName.fill(customer.lastName);
 
     test.fail();

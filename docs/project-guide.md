@@ -80,11 +80,11 @@ time, the run still fails, because a test that only works sometimes cannot be tr
 
 These made some tests fail now and then, mostly on a busy computer. Longer waiting times would only have hidden them.
 
-| Problem                                            | Cause                                                                                                         | Fix                                                             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| The side menu opened, but its links were invisible | The closed menu hides itself half a second after a page opens, even if it was opened in the meantime (BUG-34) | `header.waitUntilReady()` waits until the closed menu is hidden |
-| The first name at checkout got lost                | The same menu takes the focus away from the field when the page opens                                         | The checkout page object calls `waitUntilReady()` before typing |
-| A click on "Back Home" did nothing                 | The button moved down when the image above it loaded                                                          | `checkoutPage.finish()` waits for the image                     |
+| Problem                                            | Cause                                                                                                         | Fix                                                                                                 |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| The side menu opened, but its links were invisible | The closed menu hides itself half a second after a page opens, even if it was opened in the meantime (BUG-34) | `header.waitUntilReady()` waits until the menu is on the page and hidden                            |
+| The first name at checkout got lost                | The same menu takes the focus away from the field when the page opens                                         | `checkoutPage.waitForForm()` waits for the form, then for the hidden menu, before anything is typed |
+| A click on "Back Home" did nothing                 | The button moved down when the image above it loaded                                                          | `checkoutPage.finish()` waits for the image                                                         |
 
 ## Can these tests fail?
 

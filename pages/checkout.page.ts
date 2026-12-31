@@ -58,8 +58,15 @@ export class CheckoutPage {
     this.receiptButton = page.getByTestId('generate-pdf-order');
   }
 
-  async submitInformation(customer: Customer): Promise<void> {
+  // Call this before typing. The form has to be there first, otherwise the menu could still be the one
+  // of the previous page.
+  async waitForForm(): Promise<void> {
+    await this.firstName.waitFor();
     await this.header.waitUntilReady();
+  }
+
+  async submitInformation(customer: Customer): Promise<void> {
+    await this.waitForForm();
     await this.firstName.fill(customer.firstName);
     await this.lastName.fill(customer.lastName);
     await this.postalCode.fill(customer.postalCode);
