@@ -2,6 +2,7 @@ import { customer, expectedTotals } from '../data/checkout';
 import { allProducts, products } from '../data/products';
 import { PASSWORD, users } from '../data/users';
 import { expect, test } from '../fixtures/test';
+import { findProblemsWithRule } from '../utils/accessibility';
 
 // Bugs that happen with the normal account. The bug reports are in BUGS.md.
 //
@@ -221,5 +222,73 @@ test.describe('Bugs in the shop', () => {
 
     test.fail();
     await expect(header.logoutLink).toBeVisible();
+  });
+
+  test('BUG-35: text of the lazy load placeholders is easy to read', async ({
+    page,
+    inventoryPage,
+    header,
+    openAddress,
+  }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+    await openAddress('/dynamic-catalog-lazy-load.html');
+    await expect(header.title).toHaveText('Dynamic Catalog - Lazy Load');
+    await expect(page.getByTestId(/^lazy-load-item-\d+-placeholder$/).first()).toBeVisible();
+    const problems = await findProblemsWithRule(page, 'color-contrast');
+
+    test.fail();
+    expect(problems).toEqual([]);
+  });
+
+  test('BUG-36: page has a main heading', async ({ page, inventoryPage }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+    const problems = await findProblemsWithRule(page, 'page-has-heading-one');
+
+    test.fail();
+    expect(problems).toEqual([]);
+  });
+
+  test('BUG-37: dynamic catalog pages mark their main content', async ({
+    page,
+    inventoryPage,
+    header,
+    openAddress,
+  }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+    await openAddress('/dynamic-catalog-slider.html');
+    await expect(header.title).toHaveText('Dynamic Catalog - Slider');
+    const problems = await findProblemsWithRule(page, 'landmark-one-main');
+
+    test.fail();
+    expect(problems).toEqual([]);
+  });
+
+  test('BUG-38: slider dots are big enough to tap', async ({
+    page,
+    inventoryPage,
+    header,
+    openAddress,
+  }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+    await openAddress('/dynamic-catalog-slider.html');
+    await expect(header.title).toHaveText('Dynamic Catalog - Slider');
+    const problems = await findProblemsWithRule(page, 'target-size');
+
+    test.fail();
+    expect(problems).toEqual([]);
+  });
+
+  test('BUG-39: menu links are easy to read under the mouse', async ({
+    page,
+    inventoryPage,
+    header,
+  }) => {
+    await expect(inventoryPage.items).toHaveCount(allProducts.length);
+    await header.openMenu();
+    await header.allItemsLink.hover();
+    const problems = await findProblemsWithRule(page, 'color-contrast');
+
+    test.fail();
+    expect(problems).toEqual([]);
   });
 });

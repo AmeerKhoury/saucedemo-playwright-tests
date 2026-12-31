@@ -150,6 +150,58 @@ cancel the timer. It is hard to do by hand, but it happens on slow computers and
 - **Expected:** the menu appears.
 - **Actual:** the menu is open but invisible.
 
+### BUG-35: Placeholder text on the lazy load page is hard to read
+
+**Severity:** Low
+
+1. Open <https://www.saucedemo.com/dynamic-catalog-lazy-load.html> and look at the products that are still loading.
+
+- **Expected:** a contrast of at least 4.5:1 between text and background (WCAG 1.4.3, level AA).
+- **Actual:** the contrast is 4.12:1, light grey (`#767676`) on lighter grey (`#f4f4f4`).
+
+### BUG-36: Pages have no main heading
+
+**Severity:** Low
+
+Screen reader users jump from heading to heading to find their way. This is a recommendation, not a WCAG rule.
+
+1. Open the product list and look for an `<h1>` in the developer tools. The other pages of the shop have the same
+   problem.
+
+- **Expected:** the title of the page, such as "Products", is a level 1 heading.
+- **Actual:** there is no level 1 heading.
+
+### BUG-37: Dynamic catalog pages do not mark their main content
+
+**Severity:** Low
+
+Screen readers can jump to the main content of a page if it is marked. This is a recommendation, not a WCAG rule.
+
+1. Open <https://www.saucedemo.com/dynamic-catalog-slider.html> and look for a `<main>` element or `role="main"` in the
+   developer tools. The lazy load and spinner pages have the same problem.
+
+- **Expected:** the content is marked, like on the product list.
+- **Actual:** it is not.
+
+### BUG-38: Slider dots are too small to tap
+
+**Severity:** Low
+
+1. Open <https://www.saucedemo.com/dynamic-catalog-slider.html> and look at the dots below the product.
+
+- **Expected:** each dot is at least 24 by 24 pixels, or has that much space (WCAG 2.5.8, level AA).
+- **Actual:** the dots are 10 by 10 pixels, with 10 pixels between them.
+
+### BUG-39: Links are hard to read under the mouse
+
+**Severity:** Medium
+
+1. Open the menu and move the mouse over "All Items". The other menu links and the product names in the list have the
+   same problem.
+
+- **Expected:** a contrast of at least 4.5:1 between text and background (WCAG 1.4.3, level AA).
+- **Actual:** the text turns light green (`#3ddc91`) on white, a contrast of 1.77:1.
+
 ## Bugs of `problem_user`
 
 This account and the ones below have bugs planted on purpose for testers to find.

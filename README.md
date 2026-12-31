@@ -6,13 +6,13 @@ Automated UI tests for the demo shop [saucedemo.com](https://www.saucedemo.com),
 [Playwright](https://playwright.dev) and TypeScript. On every push they run against the real site in Chromium,
 Firefox and WebKit, and the most important ones also with a phone-sized screen.
 
-The tests also document **14 bugs in the shop itself**, besides the 20 planted in its test accounts.
+The tests also document **19 bugs in the shop itself**, besides the 20 planted in its test accounts.
 
 ## Documentation
 
 - [Test plan](docs/test-plan.md): scope, risks, approach, and when a run is good
-- [Test cases](docs/test-cases.md): all 105 cases, with the same ids as the automated tests
-- [Bug reports](BUGS.md): 34 bugs with steps, expected and actual result
+- [Test cases](docs/test-cases.md): all 116 cases, with the same ids as the automated tests
+- [Bug reports](BUGS.md): 39 bugs with steps, expected and actual result
 - [Project guide](docs/project-guide.md): how the code works and why it is built this way
 
 ## What is tested
@@ -27,7 +27,8 @@ The tests also document **14 bugs in the shop itself**, besides the 20 planted i
 | Navigation      | Side menu, footer links                                                                                                                  |
 | Dynamic catalog | Lazy loading, loading spinner, slider                                                                                                    |
 | Practice pages  | Frames, iframes and shadow DOM, up to 6 levels deep                                                                                      |
-| Known bugs      | 34 bugs, one test each                                                                                                                   |
+| Accessibility   | Every page of the shop against the WCAG 2.2 A and AA rules that [axe](https://github.com/dequelabs/axe-core) can check                   |
+| Known bugs      | 39 bugs, one test each                                                                                                                   |
 
 **What saucedemo.com does not have:** sign-up, search, filters, product quantities and a real payment step. The shop
 only offers fixed accounts, sorting, and a fixed payment method on the overview page, so those are what is tested.
@@ -62,7 +63,7 @@ tests/      The tests, one file per area
 pages/      Page Objects: locators and actions for each page
 fixtures/   Page objects ready to use in the tests, including the login
 data/       Accounts, products and customer data
-utils/      Reads the text of the PDF receipt
+utils/      Accessibility scan and PDF receipt reader
 docs/       Test plan, test cases and project guide
 ```
 

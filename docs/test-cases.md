@@ -18,10 +18,11 @@ Some cases run several times with different data. The **Tests** column says how 
 | Navigation      | [navigation.spec.ts](../tests/navigation.spec.ts)           |       6 |       8 |
 | Dynamic catalog | [dynamic-catalog.spec.ts](../tests/dynamic-catalog.spec.ts) |       4 |       6 |
 | Practice pages  | [practice-pages.spec.ts](../tests/practice-pages.spec.ts)   |       8 |       8 |
-| Known bugs      | [BUGS.md](../BUGS.md)                                       |      34 |      34 |
-| **Total**       |                                                             | **105** | **154** |
+| Accessibility   | [accessibility.spec.ts](../tests/accessibility.spec.ts)     |       6 |      11 |
+| Known bugs      | [BUGS.md](../BUGS.md)                                       |      39 |      39 |
+| **Total**       |                                                             | **116** | **170** |
 
-In three desktop browsers that is 462 tests. The 4 cases marked **smoke** also run on a phone-sized screen: 466.
+In three desktop browsers that is 510 tests. The 4 cases marked **smoke** also run on a phone-sized screen: 514.
 
 ## Login
 
@@ -171,8 +172,24 @@ Start: no login needed.
 | PRACTICE-07 | Low      | Open the example with a shadow DOM inside an iframe | The button in the shadow DOM is there                                |     1 |
 | PRACTICE-08 | Low      | Open the example that is nested six levels deep     | The button on the deepest level is there                             |     1 |
 
+## Accessibility
+
+Start: logged in as `standard_user`, except for A11Y-01 and A11Y-02, which start on the login page.
+
+Expected result for all of them: axe finds no broken WCAG rule of level A or AA. Two pages have a known bug, so one rule
+is left out there: contrast on the lazy load page (BUG-35) and size of touch targets on the slider page (BUG-38).
+
+| Id      | Priority | Steps                                                                                                  | Tests |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------ | ----: |
+| A11Y-01 | Medium   | Scan the login page                                                                                    |     1 |
+| A11Y-02 | Medium   | Log in with empty fields and scan the page with the error                                              |     1 |
+| A11Y-03 | Medium   | Scan the product list, the long product list, the cart with a product, and the 3 dynamic catalog pages |     6 |
+| A11Y-04 | Medium   | Scan a product page                                                                                    |     1 |
+| A11Y-05 | Medium   | Open the side menu with the "Dynamic Catalog" links and scan the page                                  |     1 |
+| A11Y-06 | High     | Scan the customer information, the same page with an error, the overview and the confirmation          |     1 |
+
 ## Known bugs
 
-BUG-1 to BUG-34 have their steps, expected and actual results in [BUGS.md](../BUGS.md). The tests are in
+BUG-1 to BUG-39 have their steps, expected and actual results in [BUGS.md](../BUGS.md). The tests are in
 [bugs-shop.spec.ts](../tests/bugs-shop.spec.ts) and
 [bugs-test-accounts.spec.ts](../tests/bugs-test-accounts.spec.ts).

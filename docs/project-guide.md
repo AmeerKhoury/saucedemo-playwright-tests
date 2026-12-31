@@ -9,6 +9,7 @@ How the project is built, how the files work together, and why it is done this w
 | Playwright       | Controls the browsers, runs the tests, makes the report            |
 | TypeScript       | JavaScript with types, so many mistakes show up before a test runs |
 | ESLint, Prettier | Find common mistakes and keep the formatting the same everywhere   |
+| axe              | Checks pages for accessibility problems                            |
 | pdfjs-dist       | Reads the text of the PDF receipt                                  |
 | GitHub Actions   | Runs everything after each push                                    |
 
@@ -19,6 +20,7 @@ tests/                 The tests, one file per area
 pages/                 Page Objects: where things are on a page, and what can be done there
 fixtures/test.ts       Prepares the page objects for the tests, including the login
 data/                  Accounts, products and prices, customer data
+utils/accessibility.ts Checks a page with axe
 utils/pdf.ts           Reads the PDF receipt
 docs/                  Test plan, test cases and this guide
 BUGS.md                Bug reports
@@ -93,7 +95,7 @@ A test that always passes is useless, so the tests were also run on a local copy
 
 - The copy was broken in 46 ways, one at a time, such as a wrong tax rate or a login that accepts any password. At least
   one test failed each time.
-- The 34 known bugs were fixed in the copy. Every bug test noticed it.
+- The known bugs were fixed in the copy, and the accessibility bugs directly in the open page. Every bug test noticed it.
 
 To use another copy of the shop, set `BASE_URL`:
 
@@ -105,6 +107,18 @@ npm test
 # macOS and Linux
 BASE_URL=http://localhost:3000 npm test
 ```
+
+## Accessibility checks
+
+`findWcagProblems` in `utils/accessibility.ts` scans the open page with axe and returns a list of broken WCAG rules. The
+test expects an empty list, so a failed test shows the rule and the element.
+
+- The rules are the ones of WCAG 2.2, level A and AA. Laws and companies usually ask for this level.
+- Pages with a known bug leave out only the rule of that bug. All other rules are still checked, and the bug has its own
+  test.
+- BUG-36 and BUG-37 are recommendations of axe, not WCAG rules, so they have their own tests with one rule each.
+- An empty list does not mean that a page is perfect. Whether a text makes sense in a screen reader, for example, still
+  needs a person.
 
 ## GitHub Actions
 

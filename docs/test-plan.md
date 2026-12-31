@@ -19,16 +19,18 @@ show quickly if a change to the shop breaks any of this, and they document the b
 - Side menu and footer
 - Dynamic catalog pages (lazy load, spinner, slider)
 - Practice pages (frames, iframes, shadow DOM)
+- Accessibility: the WCAG 2.2 rules of level A and AA that can be checked automatically
 
 **Not in scope**
 
-| What                                               | Why                                              |
-| -------------------------------------------------- | ------------------------------------------------ |
-| Sign-up, search, filters, quantities, real payment | The site does not have them                      |
-| Pages of other websites (Sauce Labs, social media) | Only the link address is checked                 |
-| API and database                                   | The shop runs in the browser and has no own API  |
-| Load testing                                       | It is a public site that belongs to someone else |
-| Accessibility, visual comparison, real phones      | Not covered yet                                  |
+| What                                               | Why                                                             |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| Sign-up, search, filters, quantities, real payment | The site does not have them                                     |
+| Pages of other websites (Sauce Labs, social media) | Only the link address is checked                                |
+| API and database                                   | The shop runs in the browser and has no own API                 |
+| Load testing                                       | It is a public site that belongs to someone else                |
+| Accessibility with a real screen reader            | Needs a person, automatic checks find only part of the problems |
+| Visual comparison, real phones                     | Not covered yet                                                 |
 
 ## Risks and priorities
 
@@ -40,6 +42,7 @@ The areas where a failure costs a customer or money the most are tested the most
 | High     | Cart and checkout              | Wrong product, wrong price, or the order cannot be finished |
 | Medium   | Product list, sorting, details | Customers see wrong prices or cannot find a product         |
 | Low      | Menu, footer, dynamic catalog  | Annoying, but shopping still works                          |
+| Medium   | Accessibility                  | Customers with a disability cannot read or use a page       |
 | Low      | Practice pages                 | Not part of the shop                                        |
 
 ## Approach
